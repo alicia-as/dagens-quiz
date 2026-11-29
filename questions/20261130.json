@@ -1,0 +1,30 @@
+{
+  "theme": "Bort med første og siste",
+  "questions": [
+    {
+      "question": "Hva slags figur er den hvitsminkede Pierrot fra fransk pantomime? Fjern første og siste bokstav, så får du noe Stortinget kan vedta.",
+      "answer": "Klovn",
+      "aliases": ["Klovnen", "En klovn", "Lov"]
+    },
+    {
+      "question": "Hvilken fôrplante får hjelp av bakterier i røttene til å binde nitrogen fra lufta? Fjern første og siste bokstav, så får du dyret som heter «leo» på latin.",
+      "answer": "Kløver",
+      "aliases": ["Løve", "En løve"]
+    },
+    {
+      "question": "Hva kaller vi et kort, tykt stykke tre? Tar du bort første og siste bokstav, får du en som kan vise et skip vei gjennom trange sund.",
+      "answer": "Kloss",
+      "aliases": ["En kloss", "Trekloss", "Los", "Skipslos"]
+    },
+    {
+      "question": "Hvilket nordnorsk fylke blir til brennevinet i en mojito med én bokstav mindre i hver ende?",
+      "answer": "Troms",
+      "aliases": ["Troms fylke", "Rom", "Lys rom", "Hvit rom", "Rum"]
+    },
+    {
+      "question": "Hvem malte vannliljedammen i Giverny om og om igjen? Fjern første og siste bokstav i etternavnet hans, så får du en låttittel fra U2s «Achtung Baby».",
+      "answer": "Monet",
+      "aliases": ["Claude Monet", "Oscar-Claude Monet", "One"]
+    }
+  ]
+}
