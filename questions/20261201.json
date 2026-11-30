@@ -1,0 +1,29 @@
+{
+  "theme": "Første luke",
+  "questions": [
+    {
+      "question": "Hvilken TV 2-kalender følger potetbøndene Gjertrud og Olaf Sand og tre nisser som blander norsk og engelsk?",
+      "answer": "The Julekalender"
+    },
+    {
+      "question": "Hvilken artist fra Vinje laget musikken til «Jul i Svingen» sammen med John Vinge?",
+      "answer": "Odd Nordstoga",
+      "aliases": ["Nordstoga"]
+    },
+    {
+      "question": "I hvilken NRK-julekalender oppdager Selma at julenissen heter Julius og er bestefaren hennes?",
+      "answer": "Snøfall",
+      "aliases": ["Snofall", "Snoefall", "Snowfall"]
+    },
+    {
+      "question": "Hvilken farge bruker Den norske kirke på prestens messeklær i adventstida, den samme som i fastetida?",
+      "answer": "Fiolett",
+      "aliases": ["Lilla"]
+    },
+    {
+      "question": "Hvilket Gjøvik-band spilte seg selv i en TV 2-kalender som byttet ut «jul» med «hjul» i tittelen?",
+      "answer": "Vazelina Bilopphøggers",
+      "aliases": ["Vazelina", "Vazelina Bilopphoggers", "Vazelina Bilopphuggers"]
+    }
+  ]
+}
