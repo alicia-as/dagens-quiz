@@ -1,0 +1,30 @@
+{
+  "theme": "Før smarttelefonen",
+  "questions": [
+    {
+      "question": "I 1989 lanserte Nintendo en grå spillkonsoll som gikk på fire AA-batterier og fikk plass i lomma. Hva het den?",
+      "answer": "Game Boy",
+      "aliases": ["Gameboy", "Nintendo Game Boy", "Nintendo Gameboy"]
+    },
+    {
+      "question": "Mange hadde denne veiboka liggende i hanskerommet. Hvilken norsk bilorganisasjon ga ut første utgave i 1928?",
+      "answer": "NAF",
+      "aliases": ["Norges Automobil-Forbund", "Norges Automobilforbund", "N.A.F."]
+    },
+    {
+      "question": "Lagreknappen i Word viser en liten, firkantet sak som ofte rommet 1,44 MB. Hva kalte vi den?",
+      "answer": "Diskett",
+      "aliases": ["Disketten", "Floppy", "Floppy disk", "Floppydisk", "3,5-tommers diskett"]
+    },
+    {
+      "question": "Hvilket chatteprogram fra Microsoft lot deg sende et lite dytt som fikk samtalevinduet til å riste?",
+      "answer": "MSN Messenger",
+      "aliases": ["MSN", "Messenger", "Windows Live Messenger", "Live Messenger"]
+    },
+    {
+      "question": "Hva het den lille mottakeren som pep i lomma når noen ville ha tak i deg? Da måtte du finne en telefon og ringe tilbake.",
+      "answer": "Personsøker",
+      "aliases": ["Personsøkeren", "Pager", "Beeper", "Personsøkar", "Personsøkjar"]
+    }
+  ]
+}
