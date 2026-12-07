@@ -1,0 +1,30 @@
+{
+  "theme": "Snu på ordet",
+  "questions": [
+    {
+      "question": "Hva rykker ut med blålys og blir til det mannskapet skal slukke når du bytter om på leddene?",
+      "answer": "Brannbil",
+      "aliases": ["brannbilen", "bilbrann", "bilbrannen"]
+    },
+    {
+      "question": "Hvordan vil vi helst at en dommer skal være? Snu leddene, så får du en middag som bare trenger å varmes.",
+      "answer": "Rettferdig",
+      "aliases": ["ferdigrett", "ferdigretten"]
+    },
+    {
+      "question": "Hva blir du i korte perioder under en parabelflyging? Snu leddene, så får du måten smågodt selges på når du fyller posen selv.",
+      "answer": "Vektløs",
+      "aliases": ["vektlaus", "løsvekt", "lausvekt", "i løsvekt", "i lausvekt"]
+    },
+    {
+      "question": "Hva kalles møbler og andre eiendeler du kan ta med deg når du flytter? Snu leddene, så får du et ord for en kopp som har mistet hanken.",
+      "answer": "Løsøre",
+      "aliases": ["lausøyre", "øreløs", "øyrelaus"]
+    },
+    {
+      "question": "Hva blir ei øy når den får bru og ferja kan legges ned? Snu leddene, så får du det brua forbinder øya med.",
+      "answer": "Landfast",
+      "aliases": ["fastland", "fastlandet"]
+    }
+  ]
+}
