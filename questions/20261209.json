@@ -1,0 +1,30 @@
+{
+  "theme": "Det lukter jul",
+  "questions": [
+    {
+      "question": "Hvilket krydder stikker vi i appelsiner i adventstida? Hver lille spiker er egentlig en tørket blomsterknopp.",
+      "answer": "Nellik",
+      "aliases": ["Kryddernellik", "Nellikspiker", "Nellikspikre", "Nelliker"]
+    },
+    {
+      "question": "Hvilket krydder kan du møte to ganger til ribbemiddagen, først i surkålen og så i akevitten?",
+      "answer": "Karve",
+      "aliases": ["Karvefrø"]
+    },
+    {
+      "question": "Hvilke sprø julekaker skjæres i ruter og pyntes med en halv skåldet mandel midt på hver kake?",
+      "answer": "Sirupsnipper",
+      "aliases": ["Sirupssnipper", "Sirupsnipp", "Sirupssnipp"]
+    },
+    {
+      "question": "I hvilket nordisk land er det tradisjon å spise fermentert skate på lille julaften, når man feirer den hellige Torlak?",
+      "answer": "Island",
+      "aliases": ["Ísland", "Iceland"]
+    },
+    {
+      "question": "Hvilket krydder kommer fra en lilla krokus, selges i røde tråder og gir lussekattene gulfargen?",
+      "answer": "Safran",
+      "aliases": ["Saffran", "Saffron"]
+    }
+  ]
+}

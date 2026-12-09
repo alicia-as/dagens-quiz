@@ -1,5 +1,8 @@
 // pages/api/weeklySummary.ts
 import { NextApiRequest, NextApiResponse } from "next";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { isQuizScore, QUESTIONS_PER_QUIZ } from "../../app/utils";
 import { app } from "../api/firebaseConfig";
 import {
   getFirestore,
@@ -27,36 +30,46 @@ export default async function handler(
     let totalSubmissions = 0;
 
     const dailyAverageStats: Record<string, number> = {};
+    const dailySubmissionCounts: Record<string, number> = {};
+    const dailyThemes: Record<string, string> = {};
 
     for (const day of weekDays) {
       const q = query(submissionsRef, where("submissionDate", "==", day));
-      const querySnapshot = await getDocs(q);
+      const [querySnapshot, theme] = await Promise.all([
+        getDocs(q),
+        readTheme(day),
+      ]);
 
       let dayCorrect = 0;
       let daySubmissions = 0;
 
       querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        dayCorrect += data.numberOfCorrect;
+        const score = doc.data().numberOfCorrect;
+        if (!isQuizScore(score)) return;
+        dayCorrect += score;
         daySubmissions++;
       });
 
       dailyAverageStats[day] =
         daySubmissions > 0 ? dayCorrect / daySubmissions : 0;
+      dailySubmissionCounts[day] = daySubmissions;
+      if (theme) dailyThemes[day] = theme;
 
       totalCorrect += dayCorrect;
       totalSubmissions += daySubmissions;
     }
 
-    const weeklyAverage =
-      totalSubmissions > 0
-        ? (totalCorrect / (totalSubmissions * 5)).toFixed(2)
-        : 0;
+    const weeklyAverageCorrect =
+      totalSubmissions > 0 ? totalCorrect / totalSubmissions : null;
+    const weeklyAverage = (weeklyAverageCorrect ?? 0) / QUESTIONS_PER_QUIZ;
 
     res.status(200).json({
-      weeklyAverage: Number(weeklyAverage),
+      weeklyAverage: Number(weeklyAverage.toFixed(2)),
+      weeklyAverageCorrect,
       totalSubmissions,
       dailyAverageStats,
+      dailySubmissionCounts,
+      dailyThemes,
       startDate,
       endDate,
     });
@@ -66,19 +79,40 @@ export default async function handler(
   }
 }
 
+async function readTheme(date: string) {
+  const filename = `${date.replace(/-/g, "")}.json`;
+  const filePath = path.join(process.cwd(), "questions", filename);
+
+  try {
+    const quiz: unknown = JSON.parse(await readFile(filePath, "utf8"));
+    if (
+      quiz &&
+      typeof quiz === "object" &&
+      "theme" in quiz &&
+      typeof quiz.theme === "string"
+    ) {
+      return quiz.theme;
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      console.error(`Could not read the theme for ${date}:`, error);
+    }
+  }
+}
+
 function getCurrentWeekRange() {
   const today = new Date();
-  const day = today.getDay();
+  const day = today.getUTCDay();
   const diffToMonday = day === 0 ? -6 : 1 - day;
 
   const startDate = new Date(today);
-  startDate.setDate(today.getDate() + diffToMonday);
+  startDate.setUTCDate(today.getUTCDate() + diffToMonday);
   const endDate = new Date(startDate);
-  endDate.setDate(startDate.getDate() + 4);
+  endDate.setUTCDate(startDate.getUTCDate() + 4);
 
   const weekDays = Array.from({ length: 5 }, (_, i) => {
     const date = new Date(startDate);
-    date.setDate(startDate.getDate() + i);
+    date.setUTCDate(startDate.getUTCDate() + i);
     return formatDate(date);
   });
 

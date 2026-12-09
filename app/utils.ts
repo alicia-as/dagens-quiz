@@ -1,3 +1,14 @@
+export const QUESTIONS_PER_QUIZ = 5;
+
+export function isQuizScore(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= QUESTIONS_PER_QUIZ
+  );
+}
+
 export const isFriday = (date: Date) => {
   //   In development, it's always Friday
   if (process.env.NODE_ENV === "development") {

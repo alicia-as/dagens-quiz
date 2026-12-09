@@ -12,11 +12,20 @@ import {
 } from "../quiz-helpers.mjs";
 import ScoreBoxes from "../ScoreBoxes";
 import WeeklySummary from "./WeeklySummary";
+import { isFriday } from "../utils";
+
+const SAVING_RESULT = "Lagrer resultatet …";
 
 interface Question {
   question: string;
   answer: string;
   aliases?: string[];
+  image?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
 }
 interface Data {
   questions: Question[];
@@ -55,6 +64,7 @@ function Quiz({ date, today }: { date: string; today: string }) {
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const storageKey = `${date}-answers`;
   const draftKey = `${date}-draft`;
+  const isoDate = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
   const { questions, theme, announcement } = data;
   const correct = questions.map((question, index) =>
     [question.answer, ...(question.aliases || [])].some((answer) =>
@@ -85,14 +95,14 @@ function Quiz({ date, today }: { date: string; today: string }) {
         const loaded: Data = Array.isArray(raw) ? { questions: raw } : raw;
         if (!Array.isArray(loaded.questions))
           throw new Error("Invalid questions");
+        if (controller.signal.aborted) return;
         setData(loaded);
         try {
           // Read older keys so existing players retain their completed quizzes.
           const legacyKeys = [
             `${displayDate(date).replace(/\./g, "/")}-answers`,
+            `${new Date(`${isoDate}T12:00:00`).toLocaleDateString()}-answers`,
           ];
-          if (date === today)
-            legacyKeys.push(`${new Date().toLocaleDateString()}-answers`);
           const saved = [storageKey, ...legacyKeys]
             .map((key) =>
               parseAnswers(localStorage.getItem(key), loaded.questions.length),
@@ -116,7 +126,7 @@ function Quiz({ date, today }: { date: string; today: string }) {
       }
     })();
     return () => controller.abort();
-  }, [date, today, storageKey, draftKey, attempt]);
+  }, [date, isoDate, storageKey, draftKey, attempt]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -134,7 +144,7 @@ function Quiz({ date, today }: { date: string; today: string }) {
   }, [attempt]);
 
   useEffect(() => {
-    if (!submitted || date !== today || saveStatus === "Lagrer resultatet …")
+    if (!submitted || date !== today || saveStatus === SAVING_RESULT)
       return;
     const controller = new AbortController();
     setSummaryError(false);
@@ -196,12 +206,12 @@ function Quiz({ date, today }: { date: string; today: string }) {
     setSubmitted(true);
     // The server records every submission as today; archived quizzes stay local.
     if (date !== today) return;
-    setSaveStatus("Lagrer resultatet …");
+    setSaveStatus(SAVING_RESULT);
     try {
       const response = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers, numberOfCorrect: score }),
+        body: JSON.stringify({ answers, numberOfCorrect: score, quizDate: isoDate }),
       });
       if (!response.ok) throw new Error();
       setSaveStatus("Resultatet er registrert i dagens statistikk.");
@@ -344,6 +354,16 @@ function Quiz({ date, today }: { date: string; today: string }) {
                       {question.question}
                     </label>
                   </h2>
+                  {question.image && (
+                    <Image
+                      src={question.image.src}
+                      alt={question.image.alt}
+                      width={question.image.width}
+                      height={question.image.height}
+                      sizes="(max-width: 248px) calc(100vw - 40px), 208px"
+                      className="mx-auto mb-2 h-auto max-h-24 w-auto max-w-[min(100%,13rem)] object-contain"
+                    />
+                  )}
                   {submitted ? (
                     <div
                       className={`quiz-answer ${correct[index] ? "quiz-correct" : "quiz-incorrect"}`}
@@ -447,10 +467,8 @@ function Quiz({ date, today }: { date: string; today: string }) {
             </p>
           )}
           {submitted &&
-            date === today &&
-            new Date(
-              `${today.slice(0, 4)}-${today.slice(4, 6)}-${today.slice(6, 8)}T12:00:00Z`,
-            ).getUTCDay() === 5 && (
+            saveStatus !== SAVING_RESULT &&
+            isFriday(new Date()) && (
               <WeeklySummary apiUrl="/api/weeklySummary" />
             )}
         </>
