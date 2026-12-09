@@ -23,6 +23,11 @@ interface DailyResult {
   community: number | null;
 }
 
+interface WeeklySummaryProps {
+  apiUrl: string;
+  currentResult?: { dateKey: string; score: number };
+}
+
 type SummaryState =
   | { status: "loading" }
   | { status: "error" }
@@ -104,8 +109,12 @@ function ScoreBar({ score, color }: { score: number | null; color: string }) {
   );
 }
 
-export default function WeeklySummary({ apiUrl }: { apiUrl: string }) {
+export default function WeeklySummary({
+  apiUrl,
+  currentResult,
+}: WeeklySummaryProps) {
   const [summary, setSummary] = useState<SummaryState>({ status: "loading" });
+  const [shareStatus, setShareStatus] = useState<"copied" | "manual" | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -150,7 +159,14 @@ export default function WeeklySummary({ apiUrl }: { apiUrl: string }) {
     return () => controller.abort();
   }, [apiUrl]);
 
-  const days = summary.status === "ready" ? summary.days : [];
+  const days =
+    summary.status === "ready"
+      ? summary.days.map((day) =>
+          currentResult && formatDateToYYYYMMDD(day.date) === currentResult.dateKey
+            ? { ...day, user: currentResult.score }
+            : day
+        )
+      : [];
   const userAverage = average(days.map((day) => day.user));
   const communityAverage =
     summary.status === "ready" ? summary.communityAverage : null;
@@ -158,6 +174,30 @@ export default function WeeklySummary({ apiUrl }: { apiUrl: string }) {
   for (const day of [...days].reverse()) {
     if (day.user === null) break;
     streak += 1;
+  }
+
+  const shareText =
+    summary.status === "ready"
+      ? [
+          `Fem kjappe · ${summary.period}`,
+          ...days.map(({ date, user }) => {
+            const label = weekdayFormat.format(date).slice(0, 3);
+            if (user === null) return `${label} ${"⬜".repeat(QUESTIONS_PER_QUIZ)}`;
+            const boxes = "🟩".repeat(user) + "🟥".repeat(QUESTIONS_PER_QUIZ - user);
+            return `${label} ${boxes} ${user}/${QUESTIONS_PER_QUIZ}`;
+          }),
+          `Ditt snitt ${formatScore(userAverage)}/${QUESTIONS_PER_QUIZ}`,
+          "https://www.femkjappe.no/",
+        ].join("\n")
+      : "";
+
+  async function shareWeek() {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareStatus("copied");
+    } catch {
+      setShareStatus("manual");
+    }
   }
 
   return (
@@ -261,6 +301,30 @@ export default function WeeklySummary({ apiUrl }: { apiUrl: string }) {
               );
             })}
           </ul>
+          <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={shareWeek}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+            >
+              Kopier ukas resultat
+            </button>
+            {shareStatus === "copied" && (
+              <p role="status" className="mt-2 text-xs">Ukas resultat er kopiert.</p>
+            )}
+            {shareStatus === "manual" && (
+              <label className="mt-2 block text-xs">
+                Marker og kopier ukas resultat.
+                <textarea
+                  readOnly
+                  value={shareText}
+                  rows={7}
+                  onFocus={(event) => event.target.select()}
+                  className="mt-1 w-full rounded border border-slate-300 p-2 dark:border-slate-600 dark:bg-slate-800"
+                />
+              </label>
+            )}
+          </div>
         </div>
       )}
     </section>

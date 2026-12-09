@@ -42,6 +42,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
   const [theme, setTheme] = useState<string | undefined>();
   const [announcement, setAnnouncement] = useState<string | undefined>();
   const [userAnswers, setUserAnswers] = useState<string[]>([]);
+  const [selfCorrected, setSelfCorrected] = useState<boolean[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionInProgress = useRef(false);
@@ -120,6 +121,16 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       localStorage.getItem(`${dateKey}-answers`) ??
       localStorage.getItem(`${legacyDateKey}-answers`);
     setUserAnswers(answers ? JSON.parse(answers) : []);
+    try {
+      const saved: unknown = JSON.parse(
+        localStorage.getItem(`${dateKey}-overturns`) ?? "[]"
+      );
+      setSelfCorrected(
+        answers && Array.isArray(saved) ? saved.map((value) => value === true) : []
+      );
+    } catch {
+      setSelfCorrected([]);
+    }
     setIsSubmitted(answers !== null);
     setWarningMessage(null);
   }, [dateKey, quizDate]);
@@ -213,6 +224,18 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     );
   };
 
+  const personalCorrect = (corrections: boolean[]) =>
+    questions.map((_, index) => isCorrect(index) || Boolean(corrections[index]));
+
+  const toggleSelfCorrection = (index: number) => {
+    const corrections = questions.map((_, position) =>
+      position === index ? !selfCorrected[position] : Boolean(selfCorrected[position])
+    );
+    localStorage.setItem(`${dateKey}-overturns`, JSON.stringify(corrections));
+    localStorage.setItem(`${dateKey}-correct`, JSON.stringify(personalCorrect(corrections)));
+    setSelfCorrected(corrections);
+  };
+
   const handleShare = () => {
     // Determine the date to include in the URL
     const today = new Date().toISOString().split("T")[0];
@@ -221,9 +244,11 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     const quizDateToUse = quizDate || dateFromURL || today; // Use quizDate prop, then URL param, else today
 
     // Generate result string
-    const resultString = questions
-      .map((_, index) => (isCorrect(index) ? "🟩" : "🟥"))
-      .join("");
+    const results = questions.map((_, index) => {
+      if (isCorrect(index)) return "🟩";
+      return selfCorrected[index] ? "🟨" : "🟥";
+    });
+    const correctionNote = results.includes("🟨") ? "\n🟨 = rettet selv" : "";
 
     // Construct URL with date
     const shareableURL = `https://www.femkjappe.no${
@@ -233,7 +258,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     // Copy result string and link to clipboard
     navigator.clipboard
       .writeText(
-        `${resultString}\nSpill fem kjappe på: ${shareableURL}${
+        `${results.join("")}${correctionNote}\nSpill fem kjappe på: ${shareableURL}${
           theme ? ` Dagens tema: ${theme}` : ""
         }`
       )
@@ -318,15 +343,29 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
                 </p>
                 <p
                   className={
-                    isCorrect(index) ? "text-green-200" : "text-red-200"
+                    isCorrect(index) || selfCorrected[index]
+                      ? "text-green-200"
+                      : "text-red-200"
                   }
                 >
                   {isCorrect(index)
                     ? isAliasCorrect(index)
                       ? `✅ Korrekt.\n${question.answer}`
                       : "✅ Korrekt!"
-                    : `❌ Feil. Rett svar: '${question.answer}'`}
+                    : selfCorrected[index]
+                      ? `✓ Rettet av deg. Fasit: '${question.answer}'`
+                      : `❌ Feil. Rett svar: '${question.answer}'`}
                 </p>
+                {!isCorrect(index) && (
+                  <button
+                    type="button"
+                    onClick={() => toggleSelfCorrection(index)}
+                    aria-pressed={Boolean(selfCorrected[index])}
+                    className="mt-1 min-h-8 rounded px-1 text-sm font-medium underline"
+                  >
+                    {selfCorrected[index] ? "Angre egen retting" : "Godkjenn selv"}
+                  </button>
+                )}
               </div>
             ) : (
               <input
@@ -359,7 +398,14 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       )}
 
       {isSubmitted && !isSubmitting && isFriday(new Date()) && (
-        <WeeklySummary apiUrl="/api/weeklySummary" />
+        <WeeklySummary
+          apiUrl="/api/weeklySummary"
+          currentResult={
+            questions.length > 0
+              ? { dateKey, score: personalCorrect(selfCorrected).filter(Boolean).length }
+              : undefined
+          }
+        />
       )}
       {isSubmitted && (
         <button
