@@ -20,6 +20,12 @@ interface Question {
   question: string;
   answer: string; // Ideally, this shouldn't be on the client side
   aliases?: string[]; // Optional, but useful for handling typos, etc.
+  image?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
 }
 
 interface IndexPageProps {
@@ -291,6 +297,16 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         {questions.map((question, index) => (
           <div key={index} className="mb-4">
             <p className="font-semibold mb-2">{question.question}</p>
+            {question.image && (
+              <Image
+                src={question.image.src}
+                alt={question.image.alt}
+                width={question.image.width}
+                height={question.image.height}
+                sizes="(max-width: 240px) calc(100vw - 32px), 208px"
+                className="mx-auto mb-2 h-auto max-h-24 w-auto max-w-[min(100%,13rem)] object-contain"
+              />
+            )}
             {isSubmitted ? (
               <div>
                 <p className="font-medium">

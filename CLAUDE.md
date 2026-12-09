@@ -28,6 +28,11 @@ Daily Norwegian quiz. One JSON file per quiz day in `questions/`.
 - `aliases` is optional but matters: answers are matched by lowercased exact
   string (`app/components/IndexPage.tsx`), so add every plausible spelling —
   surname-only, word order variants, Norwegian/English forms.
+- `image` is optional on each question. Place the file in `public/quiz-images/`
+  and use its URL path and original dimensions, for example
+  `"image": { "src": "/quiz-images/01.webp", "alt": "En hvit pil mellom to bokstaver", "width": 640, "height": 360 }`.
+  Use a filename that keeps the answer hidden and Norwegian alt text that gives
+  the same clue as the picture.
 - No index to update. `pages/api/questions.ts` reads the directory by filename.
 
 ## Picking a theme
