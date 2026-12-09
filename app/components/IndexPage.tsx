@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import ScoreBoxes from "../ScoreBoxes";
 import levenshtein from "js-levenshtein";
@@ -10,6 +10,10 @@ import WeeklySummary from "./WeeklySummary";
 import { isFriday } from "../utils";
 
 const LEVENSHTEIN_THRESHOLD = 2; // Adjust this value as needed
+
+function formatDate(date: string) {
+  return `${date.slice(6, 8)}/${date.slice(4, 6)}/${date.slice(0, 4)}`;
+}
 
 interface Data {
   questions: Question[];
@@ -39,6 +43,8 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
   const [announcement, setAnnouncement] = useState<string | undefined>();
   const [userAnswers, setUserAnswers] = useState<string[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInProgress = useRef(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [averageCorrect, setAverageCorrect] = useState<number | null>(null);
   const [totalSubmissions, setTotalSubmissions] = useState<number | null>(null);
@@ -48,26 +54,41 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const dateKey = (quizDate ?? new Date().toISOString().slice(0, 10)).replace(
+    /-/g,
+    ""
+  );
 
   useEffect(() => {
-    // Fetch questions from your API
+    const controller = new AbortController();
+    setIsLoading(true);
+    setQuestions([]);
+    setTheme(undefined);
+    setAnnouncement(undefined);
+
     const fetchQuestions = async () => {
-      const dateQuery = quizDate ?? new Date().toISOString().split("T")[0];
-      const response = await fetch(`/api/questions?date=${dateQuery}`);
-      if (!response.ok) {
-        console.error("Failed to fetch questions");
-        setIsLoading(false);
-        return;
+      try {
+        const response = await fetch(`/api/questions?date=${dateKey}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        setQuestions(data.questions || data);
+        setTheme(data.theme);
+        setAnnouncement(data.announcement);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to fetch questions", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
-      const data = await response.json();
-      setQuestions(data.questions || data);
-      setTheme(data.theme);
-      setAnnouncement(data.announcement);
-      setIsLoading(false);
     };
 
     fetchQuestions();
-  }, []);
+    return () => controller.abort();
+  }, [dateKey]);
 
   useEffect(() => {
     // Fetch the list of available dates
@@ -75,11 +96,8 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       const response = await fetch("/api/available-dates");
       const dates = await response.json();
 
-      const quizDateForReal =
-        quizDate ?? new Date().toISOString().split("T")[0].replace(/-/g, "");
-
       // Find previous and next dates
-      const currentIndex = dates.indexOf(quizDateForReal);
+      const currentIndex = dates.indexOf(dateKey);
       if (currentIndex !== -1) {
         setPrevDate(currentIndex > 0 ? dates[currentIndex - 1] : null);
         setNextDate(
@@ -92,40 +110,40 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     };
 
     fetchDates();
-  }, [quizDate]);
+  }, [dateKey]);
 
-  // Function to fetch summary
-  const fetchSummary = async () => {
-    // We only fetch summary for the current date (if quizDate is not provided)
-    if (quizDate) return;
-    try {
-      const response = await fetch("/api/summary");
-      const data = await response.json();
-      setAverageCorrect(data.averageCorrect);
-      setTotalSubmissions(data.totalSubmissions);
-    } catch (error) {
-      console.error("Couldn't fetch summary", error);
-    }
-  };
-
-  // Retrieve answers from local storage
   useEffect(() => {
-    // Use quizDate if provided, otherwise use today's date
-    const dateKey = quizDate
-      ? formatDate(quizDate).replace(/\./g, "-") // Convert to a format like YYYY-MM-DD
-      : new Date().toLocaleDateString(); // Ensures format is consistent (YYYY-MM-DD)
+    const legacyDateKey = quizDate
+      ? formatDate(dateKey)
+      : new Date().toLocaleDateString();
+    const answers =
+      localStorage.getItem(`${dateKey}-answers`) ??
+      localStorage.getItem(`${legacyDateKey}-answers`);
+    setUserAnswers(answers ? JSON.parse(answers) : []);
+    setIsSubmitted(answers !== null);
+    setWarningMessage(null);
+  }, [dateKey, quizDate]);
 
-    const answersKey = `${dateKey}-answers`;
-    const answers = localStorage.getItem(answersKey);
+  useEffect(() => {
+    if (quizDate || !isSubmitted || isSubmitting) return;
 
-    if (answers) {
-      setUserAnswers(JSON.parse(answers));
-      setIsSubmitted(true);
-      fetchSummary(); // Fetch summary when answers are cached
-    }
-  }, [quizDate]);
+    const fetchSummary = async () => {
+      try {
+        const response = await fetch("/api/summary");
+        if (!response.ok) return;
+        const data = await response.json();
+        setAverageCorrect(data.averageCorrect);
+        setTotalSubmissions(data.totalSubmissions);
+      } catch (error) {
+        console.error("Couldn't fetch summary", error);
+      }
+    };
+
+    fetchSummary();
+  }, [dateKey, isSubmitted, isSubmitting, quizDate]);
 
   const handleSubmit = async () => {
+    if (isSubmitted || submissionInProgress.current) return;
     if (
       userAnswers.length !== questions.length ||
       userAnswers.some(
@@ -136,25 +154,17 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       return;
     }
 
-    // Use quizDate if provided, otherwise use today's date
-    const dateKey = quizDate
-      ? formatDate(quizDate).replace(/\./g, "-") // Convert to YYYY-MM-DD format
-      : new Date().toLocaleDateString(); // Ensures format is consistent (YYYY-MM-DD)
-
-    const answersKey = `${dateKey}-answers`;
-
-    // Save answers to local storage
-    // if (process.env.NODE_ENV !== "development") {
-    localStorage.setItem(answersKey, JSON.stringify(userAnswers));
-
-    // Store correct/incorrect classification
-    const correctKey = `${dateKey}-correct`;
     const correctArray = questions.map((_, index) => isCorrect(index));
-    localStorage.setItem(correctKey, JSON.stringify(correctArray));
-    // }
-    setIsSubmitted(true);
+    localStorage.setItem(`${dateKey}-answers`, JSON.stringify(userAnswers));
+    localStorage.setItem(`${dateKey}-correct`, JSON.stringify(correctArray));
 
-    // Submit answers to the server
+    const submissionDate = new Date().toISOString().slice(0, 10);
+    const isCurrentQuiz = dateKey === submissionDate.replace(/-/g, "");
+    setIsSubmitting(isCurrentQuiz);
+    setIsSubmitted(true);
+    if (!isCurrentQuiz) return;
+
+    submissionInProgress.current = true;
     try {
       const response = await fetch("/api/submit", {
         method: "POST",
@@ -163,8 +173,8 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         },
         body: JSON.stringify({
           answers: userAnswers,
-          numberOfCorrect: questions.filter((_, index) => isCorrect(index))
-            .length,
+          numberOfCorrect: correctArray.filter(Boolean).length,
+          quizDate: submissionDate,
         }),
       });
 
@@ -176,19 +186,10 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       }
     } catch (error) {
       console.error("Error submitting answers", error);
+    } finally {
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
     }
-
-    // Fetch summary after submission
-    fetchSummary();
-  };
-
-  // The date is on YYYYMMDD format
-  const formatDate = (date: string) => {
-    const year = date.slice(0, 4);
-    const month = date.slice(4, 6);
-    const day = date.slice(6, 8);
-    // Format it to locale date format
-    return `${day}/${month}/${year}`;
   };
 
   const isAliasCorrect = (index: number) => {
@@ -263,7 +264,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         <Image src="/logo.svg" alt="Fem Kjappe logo" width={40} height={100} />
         {/* ITalic */}
         <h1 className="text-3xl font-bold text-center m2-4  text-primary italic">
-          kjappe{quizDate ? ` - ${formatDate(quizDate)}` : ""}
+          kjappe{quizDate ? ` - ${formatDate(dateKey)}` : ""}
         </h1>
       </div>
       {theme && (
@@ -339,8 +340,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         ))}
         {!isSubmitted && questions.length > 0 && (
           <button
-            onClick={handleSubmit}
-            disabled={isSubmitted}
+            type="submit"
             className="w-full bg-primary text-gray-300 p-2 rounded-lg hover:bg-opacity-80 "
           >
             Sjekk svarene
@@ -348,7 +348,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         )}
       </form>
       {isSubmitted && <div className="mt-4">{/* Display results here */}</div>}
-      {isSubmitted && averageCorrect !== null && (
+      {!quizDate && isSubmitted && averageCorrect !== null && (
         <div>
           <p>
             Dagens gjennomsnittlige riktige svar:{" "}
@@ -358,7 +358,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         </div>
       )}
 
-      {isSubmitted && isFriday(new Date()) && (
+      {isSubmitted && !isSubmitting && isFriday(new Date()) && (
         <WeeklySummary apiUrl="/api/weeklySummary" />
       )}
       {isSubmitted && (
