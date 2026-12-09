@@ -1,0 +1,30 @@
+{
+  "theme": "Steiner",
+  "questions": [
+    {
+      "question": "Norges nasjonalbergart har et blått fargespill og er oppkalt etter byen der Thor Heyerdahl ble født. Hva heter bergarten?",
+      "answer": "Larvikitt",
+      "aliases": ["Larvikit"]
+    },
+    {
+      "question": "Myggen i «Jurassic Park» har sittet fast i forsteinet harpiks i millioner av år. Hva kalles materialet? Setter du et firetall bak svaret, får du navnet på en Toyota-modell.",
+      "answer": "Rav",
+      "aliases": ["Ravet", "Amber"]
+    },
+    {
+      "question": "Hva heter det naturlige vulkanske glasset som ofte er svart og kan få en knivskarp kant når det knekkes?",
+      "answer": "Obsidian",
+      "aliases": ["Obsidianen", "Obsidianglass"]
+    },
+    {
+      "question": "Hvilken hvit bergart fra Carrara i Italia er brukt på det skrå taket du kan gå på ved Operahuset i Oslo?",
+      "answer": "Marmor",
+      "aliases": ["Hvit marmor", "Carraramarmor", "Carrara-marmor"]
+    },
+    {
+      "question": "Hva kaller vi steinen som kan kløyves i tynne, flate heller og ofte brukes på tak?",
+      "answer": "Skifer",
+      "aliases": ["Takskifer", "Skiferstein", "Skifersten"]
+    }
+  ]
+}

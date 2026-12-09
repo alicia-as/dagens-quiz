@@ -19,7 +19,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-Note: `npm run dev` binds to `127.0.0.1` by default (see `package.json`) to avoid environments that block binding to `0.0.0.0`. Use `npm run dev:lan` if you want to listen on all interfaces.
+`npm run dev` listens on `127.0.0.1`. Use `npm run dev:lan` to test on another device on your network.
 
 This project uses system fonts (no Google Fonts fetch at build time).
 

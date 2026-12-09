@@ -1,0 +1,35 @@
+{
+  "theme": "Ikke originalen",
+  "questions": [
+    {
+      "question": "Whitney Houston sang «I Will Always Love You» til toppen av hitlistene i 1992, men hvem skrev og ga ut låten først i 1974?",
+      "answer": "Dolly Parton",
+      "aliases": ["Parton"]
+    },
+    {
+      "question": "Både Jeff Buckley og kvartetten Kurt Nilsen, Espen Lind, Alejandro Fuentes og Askil Holm har hatt stor suksess med «Hallelujah». Hvilken kanadisk låtskriver ga ut originalen i 1984?",
+      "answer": "Leonard Cohen",
+      "aliases": ["Cohen"]
+    },
+    {
+      "question": "I 1974 fikk Eric Clapton sin eneste førsteplass på Billboard-lista i USA med «I Shot the Sheriff». Hvem ga ut originalen året før, sammen med bandet The Wailers?",
+      "answer": "Bob Marley",
+      "aliases": [
+        "Marley",
+        "Bob Marley & The Wailers",
+        "Bob Marley and The Wailers",
+        "Bob Marley og The Wailers"
+      ]
+    },
+    {
+      "question": "I 1979 spilte rockemusikeren Robert Hazard inn en demo om jenter sett fra en ung manns perspektiv. Fire år senere snudde Cyndi Lauper teksten på hodet og gjorde den til en udødelig 80-tallsklassiker. Hva heter låten?",
+      "answer": "Girls Just Want to Have Fun",
+      "aliases": ["Girls Just Wanna Have Fun"]
+    },
+    {
+      "question": "UB40 gjorde «Red Red Wine» til en stor reggaehit, men hvem skrev og ga ut originalen i 1967? Etternavnet hans er verdens hardeste mineral på engelsk.",
+      "answer": "Neil Diamond",
+      "aliases": ["Diamond"]
+    }
+  ]
+}
