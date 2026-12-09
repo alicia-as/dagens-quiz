@@ -1,339 +1,332 @@
 import React, { useEffect, useState } from "react";
-import { tryDateFormats, getDayAbbr } from "../utils";
-
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+  formatDateToYYYYMMDD,
+  QUESTIONS_PER_QUIZ,
+  tryDateFormats,
+} from "../utils";
+
+interface WeeklySummaryResponse {
+  startDate: string;
+  endDate: string;
+  totalSubmissions: number;
+  weeklyAverage: number;
+  weeklyAverageCorrect?: number | null;
+  dailyAverageStats: Record<string, number>;
+  dailySubmissionCounts?: Record<string, number>;
+  dailyThemes?: Record<string, string>;
+}
+
+interface DailyResult {
+  date: Date;
+  theme?: string;
+  user: number | null;
+  community: number | null;
+}
 
 interface WeeklySummaryProps {
   apiUrl: string;
+  currentResult?: { dateKey: string; score: number };
 }
 
-interface DayStat {
-  day: string;
-  userCorrect: number;
-  averageCorrect: number;
-  played: boolean;
+type SummaryState =
+  | { status: "loading" }
+  | { status: "error" }
+  | {
+      status: "ready";
+      period: string;
+      days: DailyResult[];
+      communityAverage: number | null;
+    };
+
+const dateFormat = new Intl.DateTimeFormat("nb-NO", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const weekdayFormat = new Intl.DateTimeFormat("nb-NO", { weekday: "long" });
+const scoreFormat = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
+const userColor = "bg-blue-600 dark:bg-sky-400";
+const communityColor = "bg-amber-700 dark:bg-amber-400";
+
+function getSavedScore(date: Date) {
+  const dateKeys = [
+    formatDateToYYYYMMDD(date),
+    date.toLocaleDateString(),
+    ...tryDateFormats(date),
+  ];
+  for (const dateKey of dateKeys) {
+    try {
+      const value = localStorage.getItem(`${dateKey}-correct`);
+      if (value === null) continue;
+
+      const result: unknown = JSON.parse(value);
+      if (
+        Array.isArray(result) &&
+        result.length > 0 &&
+        result.length <= QUESTIONS_PER_QUIZ &&
+        result.every((answer) => typeof answer === "boolean")
+      ) {
+        return result.filter(Boolean).length;
+      }
+    } catch {
+      // Try any other date formats used for saved results.
+    }
+  }
+  return null;
 }
 
-interface TooltipPayloadEntry {
-  name: string;
-  value: number;
-  color: string;
+function average(scores: Array<number | null>) {
+  const submitted = scores.filter((score): score is number => score !== null);
+  return submitted.length
+    ? submitted.reduce((sum, score) => sum + score, 0) / submitted.length
+    : null;
 }
 
-const getMotivation = (avg: number): string => {
-  if (avg >= 4.5) return "Fantastisk uke! Du er en quizmaskin!";
-  if (avg >= 3.5) return "Sterk uke! Godt jobba!";
-  if (avg >= 2.5) return "Helt ok uke! Rom for forbedring.";
-  if (avg > 0) return "Bedre lykke neste uke!";
-  return "Spill mer neste uke!";
-};
+function formatScore(score: number | null) {
+  return score === null ? "—" : scoreFormat.format(score);
+}
 
-const CustomTooltip = ({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: TooltipPayloadEntry[];
-  label?: string;
-}) => {
-  if (!active || !payload?.length) return null;
+function ScoreBar({ score, color }: { score: number | null; color: string }) {
   return (
-    <div className="bg-gray-800 text-white text-xs rounded-lg px-3 py-2 shadow-lg border border-gray-600">
-      <p className="font-semibold mb-1">{label}</p>
-      {payload.map((entry) => (
-        <p key={entry.name} style={{ color: entry.color }}>
-          {entry.name}: {entry.value.toFixed(1)} / 5
-        </p>
-      ))}
+    <div className="grid grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-2">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true">
+        <div
+          className={`h-full rounded-full ${color}`}
+          style={{ width: `${((score ?? 0) / QUESTIONS_PER_QUIZ) * 100}%` }}
+        />
+      </div>
+      <span className="text-right text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+        {score === null ? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="sr-only">Ingen resultater</span>
+          </>
+        ) : (
+          formatScore(score)
+        )}
+      </span>
     </div>
   );
-};
+}
 
-const getWeekNumber = (date: Date): number => {
-  const d = new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
-  );
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  return Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-};
+export default function WeeklySummary({
+  apiUrl,
+  currentResult,
+}: WeeklySummaryProps) {
+  const [summary, setSummary] = useState<SummaryState>({ status: "loading" });
+  const [shareStatus, setShareStatus] = useState<"copied" | "manual" | null>(null);
 
-/**
- * Look up user results in localStorage for a set of ISO date keys.
- * Checks for `-answers` existence to distinguish "played with 0 correct"
- * from "didn't play at all".
- */
-const getUserStatsForDates = (
-  isoDateKeys: string[]
-): Record<string, { score: number; played: boolean }> => {
-  const stats: Record<string, { score: number; played: boolean }> = {};
+  useEffect(() => {
+    const controller = new AbortController();
 
-  for (const isoDate of isoDateKeys) {
-    const date = new Date(isoDate + "T00:00:00");
-    const possibleFormats = tryDateFormats(date);
-    let played = false;
-    let score = 0;
-
-    for (const fmt of possibleFormats) {
-      if (localStorage.getItem(`${fmt}-answers`)) {
-        played = true;
-        const correctArray = localStorage.getItem(`${fmt}-correct`);
-        if (correctArray) {
-          score = (JSON.parse(correctArray) as boolean[]).filter(Boolean)
-            .length;
+    async function loadSummary() {
+      setSummary({ status: "loading" });
+      try {
+        const response = await fetch(apiUrl, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Status ${response.status}`);
+        const data: WeeklySummaryResponse = await response.json();
+        const communityAverage =
+          data.weeklyAverageCorrect ??
+          (data.totalSubmissions > 0
+            ? data.weeklyAverage * QUESTIONS_PER_QUIZ
+            : null);
+        const period = dateFormat.formatRange(
+          new Date(`${data.startDate}T12:00:00`),
+          new Date(`${data.endDate}T12:00:00`)
+        );
+        const days = Object.entries(data.dailyAverageStats)
+          .sort(([left], [right]) => left.localeCompare(right))
+          .map(([dateKey, score]) => {
+            const date = new Date(`${dateKey}T12:00:00`);
+            const submissions =
+              data.dailySubmissionCounts?.[dateKey] ?? data.totalSubmissions;
+            return {
+              date,
+              theme: data.dailyThemes?.[dateKey],
+              user: getSavedScore(date),
+              community: submissions === 0 ? null : score,
+            };
+          });
+        if (!controller.signal.aborted) {
+          setSummary({ status: "ready", period, days, communityAverage });
         }
-        break;
+      } catch {
+        if (!controller.signal.aborted) setSummary({ status: "error" });
       }
     }
 
-    stats[isoDate] = { score, played };
-  }
-
-  return stats;
-};
-
-const WeeklySummary: React.FC<WeeklySummaryProps> = ({ apiUrl }) => {
-  const [userWeeklyAverage, setUserWeeklyAverage] = useState<number | null>(
-    null
-  );
-  const [weeklyAverage, setWeeklyAverage] = useState<number | null>(null);
-  const [streak, setStreak] = useState<number>(0);
-  const [dailyStats, setDailyStats] = useState<DayStat[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [daysPlayed, setDaysPlayed] = useState(0);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const fetchWeeklySummary = async () => {
-      try {
-        const response = await fetch(apiUrl);
-        const data: { dailyAverageStats: Record<string, number> } =
-          await response.json();
-
-        const dateKeys = Object.keys(data.dailyAverageStats).sort();
-        const userStats = getUserStatsForDates(dateKeys);
-
-        const chartData: DayStat[] = dateKeys.map((dateKey) => ({
-          day: getDayAbbr(dateKey),
-          userCorrect: userStats[dateKey].score,
-          averageCorrect: data.dailyAverageStats[dateKey] ?? 0,
-          played: userStats[dateKey].played,
-        }));
-
-        setDailyStats(chartData);
-
-        const played = chartData.filter((d) => d.played);
-        setDaysPlayed(played.length);
-
-        const userAvg =
-          played.length > 0
-            ? played.reduce((sum, d) => sum + d.userCorrect, 0) / played.length
-            : 0;
-        setUserWeeklyAverage(userAvg);
-
-        const serverAvg =
-          Object.values(data.dailyAverageStats).reduce(
-            (sum, val) => sum + val,
-            0
-          ) / dateKeys.length;
-        setWeeklyAverage(serverAvg);
-
-        let streakCount = 0;
-        for (let i = chartData.length - 1; i >= 0; i--) {
-          if (chartData[i].played) streakCount++;
-          else break;
-        }
-        setStreak(streakCount);
-
-        setIsLoading(false);
-      } catch (error) {
-        console.error("Failed to fetch weekly summary:", error);
-        setIsLoading(false);
-      }
-    };
-
-    fetchWeeklySummary();
+    loadSummary();
+    return () => controller.abort();
   }, [apiUrl]);
 
-  const handleShareWeek = () => {
-    const weekNum = getWeekNumber(new Date());
-
-    const lines = dailyStats.map((stat) => {
-      if (!stat.played) return `${stat.day} ${"⚪".repeat(5)}`;
-      const green = "🟢".repeat(stat.userCorrect);
-      const red = "🔴".repeat(5 - stat.userCorrect);
-      return `${stat.day} ${green}${red}`;
-    });
-
-    const avgStr =
-      userWeeklyAverage !== null ? userWeeklyAverage.toFixed(1) : "-";
-    const streakStr = streak > 0 ? ` | ${streak}d streak` : "";
-
-    const text = [
-      `Fem Kjappe - Uke ${weekNum}`,
-      ...lines,
-      `Snitt: ${avgStr}/5${streakStr}`,
-      `Spill på: femkjappe.no`,
-    ].join("\n");
-
-    navigator.clipboard.writeText(text).then(
-      () => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      },
-      (err) => console.error("Could not copy text:", err)
-    );
-  };
-
-  if (isLoading) {
-    return (
-      <div className="mt-6 p-6 rounded-xl bg-white/10 animate-pulse">
-        <div className="h-6 bg-white/20 rounded w-48 mx-auto mb-4" />
-        <div className="grid grid-cols-3 gap-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-20 bg-white/20 rounded-lg" />
-          ))}
-        </div>
-      </div>
-    );
+  const days =
+    summary.status === "ready"
+      ? summary.days.map((day) =>
+          currentResult && formatDateToYYYYMMDD(day.date) === currentResult.dateKey
+            ? { ...day, user: currentResult.score }
+            : day
+        )
+      : [];
+  const userAverage = average(days.map((day) => day.user));
+  const communityAverage =
+    summary.status === "ready" ? summary.communityAverage : null;
+  let streak = 0;
+  for (const day of [...days].reverse()) {
+    if (day.user === null) break;
+    streak += 1;
   }
 
-  const totalWeekDays = dailyStats.length;
-  const userAvgDisplay =
-    userWeeklyAverage !== null ? userWeeklyAverage.toFixed(1) : "-";
-  const allAvgDisplay =
-    weeklyAverage !== null ? weeklyAverage.toFixed(1) : "-";
+  const shareText =
+    summary.status === "ready"
+      ? [
+          `Fem kjappe · ${summary.period}`,
+          ...days.map(({ date, user }) => {
+            const label = weekdayFormat.format(date).slice(0, 3);
+            if (user === null) return `${label} ${"⬜".repeat(QUESTIONS_PER_QUIZ)}`;
+            const boxes = "🟩".repeat(user) + "🟥".repeat(QUESTIONS_PER_QUIZ - user);
+            return `${label} ${boxes} ${user}/${QUESTIONS_PER_QUIZ}`;
+          }),
+          `Ditt snitt ${formatScore(userAverage)}/${QUESTIONS_PER_QUIZ}`,
+          "https://www.femkjappe.no/",
+        ].join("\n")
+      : "";
+
+  async function shareWeek() {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareStatus("copied");
+    } catch {
+      setShareStatus("manual");
+    }
+  }
 
   return (
-    <div className="mt-6 rounded-xl overflow-hidden shadow-lg">
-      <div className="bg-gradient-to-r from-primary to-blue-500 px-4 py-3">
-        <h2 className="text-lg font-bold text-white text-center tracking-wide">
-          Ukens oppsummering
+    <section
+      aria-labelledby="weekly-summary-title"
+      aria-busy={summary.status === "loading"}
+      className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+    >
+      <header className="border-b border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/80 px-4 py-4 dark:border-slate-700 dark:from-slate-900 dark:to-slate-800 sm:px-5">
+        <h2 id="weekly-summary-title" className="text-xl font-bold tracking-tight">
+          Ukas oppsummering
         </h2>
-      </div>
-
-      <div className="bg-white dark:bg-gray-700 px-4 py-4">
-        <div className="grid grid-cols-3 gap-2 mb-4">
-          <div className="bg-green-50 dark:bg-green-900/30 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-              {userAvgDisplay}
-              <span className="text-sm font-normal text-green-500/70">
-                {" "}
-                / 5
-              </span>
-            </p>
-            <p className="text-[11px] text-green-700 dark:text-green-300 font-medium mt-0.5">
-              Ditt snitt
-            </p>
-          </div>
-          <div className="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {allAvgDisplay}
-              <span className="text-sm font-normal text-blue-500/70">
-                {" "}
-                / 5
-              </span>
-            </p>
-            <p className="text-[11px] text-blue-700 dark:text-blue-300 font-medium mt-0.5">
-              Alles snitt
-            </p>
-          </div>
-          <div className="bg-orange-50 dark:bg-orange-900/30 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-              {streak}
-              <span className="text-sm font-normal text-orange-500/70">
-                {" "}
-                d
-              </span>
-            </p>
-            <p className="text-[11px] text-orange-700 dark:text-orange-300 font-medium mt-0.5">
-              Streak
-            </p>
-          </div>
-        </div>
-
-        {userWeeklyAverage !== null && userWeeklyAverage > 0 && (
-          <p className="text-center text-sm italic text-gray-500 dark:text-gray-400 mb-3">
-            {getMotivation(userWeeklyAverage)} ({daysPlayed}/{totalWeekDays}{" "}
-            dager spilt)
+        {summary.status === "ready" && (
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            {summary.period}
           </p>
         )}
+      </header>
 
-        <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 -mx-1">
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={dailyStats} barGap={2} barCategoryGap="20%">
-              <XAxis
-                dataKey="day"
-                interval={0}
-                tick={{ fontSize: 11, fill: "#9ca3af" }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                domain={[0, 5]}
-                ticks={[0, 1, 2, 3, 4, 5]}
-                tick={{ fontSize: 10, fill: "#9ca3af" }}
-                axisLine={false}
-                tickLine={false}
-                width={20}
-              />
-              <Tooltip
-                content={<CustomTooltip />}
-                cursor={{ fill: "rgba(255,255,255,0.05)" }}
-              />
-              <Bar dataKey="userCorrect" name="Du" radius={[4, 4, 0, 0]}>
-                {dailyStats.map((entry, i) => (
-                  <Cell
-                    key={i}
-                    fill={entry.played ? "#22c55e" : "#d1d5db"}
-                    fillOpacity={entry.played ? 0.85 : 0.3}
-                  />
-                ))}
-              </Bar>
-              <Bar
-                dataKey="averageCorrect"
-                name="Snitt"
-                radius={[4, 4, 0, 0]}
-                fill="#60a5fa"
-                fillOpacity={0.6}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-          <div className="flex justify-center gap-4 mt-1 text-[11px] text-gray-500 dark:text-gray-400">
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2.5 h-2.5 rounded-sm bg-green-500" />{" "}
+      {summary.status !== "ready" ? (
+        <p role="status" className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300 sm:px-5">
+          {summary.status === "loading"
+            ? "Laster ukas resultater …"
+            : "Ukas resultater kunne ikke lastes."}
+        </p>
+      ) : (
+        <div className="px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
+          <dl className="grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-slate-50 py-3 text-center dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800/70">
+            <div className="px-1">
+              <dt className="text-xs font-medium text-slate-600 dark:text-slate-300">Ditt snitt</dt>
+              <dd className="mt-1 whitespace-nowrap text-xl font-bold tabular-nums tracking-tight">
+                {formatScore(userAverage)}{" "}
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">/ 5</span>
+              </dd>
+            </div>
+            <div className="px-1">
+              <dt className="text-xs font-medium text-slate-600 dark:text-slate-300">Alles snitt</dt>
+              <dd className="mt-1 whitespace-nowrap text-xl font-bold tabular-nums tracking-tight">
+                {formatScore(communityAverage)}{" "}
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">/ 5</span>
+              </dd>
+            </div>
+            <div className="px-1">
+              <dt className="text-xs font-medium text-slate-600 dark:text-slate-300">På rad</dt>
+              <dd className="mt-1 text-xl font-bold tabular-nums tracking-tight">
+                {streak}{" "}
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {streak === 1 ? "dag" : "dager"}
+                </span>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mb-3 mt-5 flex items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold">Dag for dag</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Riktige av 5</p>
+          </div>
+          <div
+            className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300"
+            aria-hidden="true"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <span className={`h-2 w-2 rounded-full ${userColor}`} />
               Du
             </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2.5 h-2.5 rounded-sm bg-blue-400 opacity-60" />{" "}
-              Snitt
+            <span className="inline-flex items-center gap-1.5">
+              <span className={`h-2 w-2 rounded-full ${communityColor}`} />
+              Alle
             </span>
           </div>
+          <ul aria-label="Resultater dag for dag" className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+            {days.map((day) => {
+              const weekday = weekdayFormat.format(day.date);
+              return (
+                <li
+                  key={day.date.toISOString()}
+                  className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <span className="block text-xs font-medium capitalize text-slate-600 dark:text-slate-300">
+                      <span className="sr-only">{weekday}</span>
+                      <span aria-hidden="true">{weekday.slice(0, 3)}</span>
+                    </span>
+                    {day.theme && (
+                      <span className="mt-0.5 block break-words text-xs font-semibold leading-4">
+                        {day.theme}
+                      </span>
+                    )}
+                  </div>
+                  <dl className="grid min-w-0 gap-1.5">
+                    <dt className="sr-only">Dine riktige svar av 5</dt>
+                    <dd>
+                      <ScoreBar score={day.user} color={userColor} />
+                    </dd>
+                    <dt className="sr-only">Gjennomsnitt for alle, av 5</dt>
+                    <dd>
+                      <ScoreBar score={day.community} color={communityColor} />
+                    </dd>
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={shareWeek}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+            >
+              Kopier ukas resultat
+            </button>
+            {shareStatus === "copied" && (
+              <p role="status" className="mt-2 text-xs">Ukas resultat er kopiert.</p>
+            )}
+            {shareStatus === "manual" && (
+              <label className="mt-2 block text-xs">
+                Marker og kopier ukas resultat.
+                <textarea
+                  readOnly
+                  value={shareText}
+                  rows={7}
+                  onFocus={(event) => event.target.select()}
+                  className="mt-1 w-full rounded border border-slate-300 p-2 dark:border-slate-600 dark:bg-slate-800"
+                />
+              </label>
+            )}
+          </div>
         </div>
-
-        <button
-          onClick={handleShareWeek}
-          className={`w-full mt-4 font-medium p-2 rounded-lg transition-colors ${
-            copied
-              ? "bg-green-500 text-white"
-              : "bg-primary/80 hover:bg-primary text-white"
-          }`}
-        >
-          {copied ? "Kopiert!" : "Del ukens resultat"}
-        </button>
-      </div>
-    </div>
+      )}
+    </section>
   );
-};
-
-export default WeeklySummary;
+}

@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import ScoreBoxes from "../ScoreBoxes";
 import levenshtein from "js-levenshtein";
@@ -7,9 +7,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ClipboardModal from "../ClipboardModal";
 import Image from "next/image";
 import WeeklySummary from "./WeeklySummary";
-import { isFriday, toStorageKey, parseYYYYMMDD, tryDateFormats } from "../utils";
+import { isFriday } from "../utils";
 
 const LEVENSHTEIN_THRESHOLD = 2; // Adjust this value as needed
+
+function formatDate(date: string) {
+  return `${date.slice(6, 8)}/${date.slice(4, 6)}/${date.slice(0, 4)}`;
+}
 
 interface Data {
   questions: Question[];
@@ -20,6 +24,12 @@ interface Question {
   question: string;
   answer: string; // Ideally, this shouldn't be on the client side
   aliases?: string[]; // Optional, but useful for handling typos, etc.
+  image?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
 }
 
 interface IndexPageProps {
@@ -32,37 +42,54 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
   const [theme, setTheme] = useState<string | undefined>();
   const [announcement, setAnnouncement] = useState<string | undefined>();
   const [userAnswers, setUserAnswers] = useState<string[]>([]);
+  const [selfCorrected, setSelfCorrected] = useState<boolean[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInProgress = useRef(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [averageCorrect, setAverageCorrect] = useState<number | null>(null);
   const [totalSubmissions, setTotalSubmissions] = useState<number | null>(null);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [prevDate, setPrevDate] = useState<string | null>(null);
   const [nextDate, setNextDate] = useState<string | null>(null);
-  const [overturns, setOverturns] = useState<boolean[]>([]);
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const dateKey = (quizDate ?? new Date().toISOString().slice(0, 10)).replace(
+    /-/g,
+    ""
+  );
 
   useEffect(() => {
-    // Fetch questions from your API
+    const controller = new AbortController();
+    setIsLoading(true);
+    setQuestions([]);
+    setTheme(undefined);
+    setAnnouncement(undefined);
+
     const fetchQuestions = async () => {
-      const dateQuery = quizDate ?? new Date().toISOString().split("T")[0];
-      const response = await fetch(`/api/questions?date=${dateQuery}`);
-      if (!response.ok) {
-        console.error("Failed to fetch questions");
-        setIsLoading(false);
-        return;
+      try {
+        const response = await fetch(`/api/questions?date=${dateKey}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        setQuestions(data.questions || data);
+        setTheme(data.theme);
+        setAnnouncement(data.announcement);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to fetch questions", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
-      const data = await response.json();
-      setQuestions(data.questions || data);
-      setTheme(data.theme);
-      setAnnouncement(data.announcement);
-      setIsLoading(false);
     };
 
     fetchQuestions();
-  }, [quizDate]);
+    return () => controller.abort();
+  }, [dateKey]);
 
   useEffect(() => {
     // Fetch the list of available dates
@@ -70,11 +97,8 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       const response = await fetch("/api/available-dates");
       const dates = await response.json();
 
-      const quizDateForReal =
-        quizDate ?? new Date().toISOString().split("T")[0].replace(/-/g, "");
-
       // Find previous and next dates
-      const currentIndex = dates.indexOf(quizDateForReal);
+      const currentIndex = dates.indexOf(dateKey);
       if (currentIndex !== -1) {
         setPrevDate(currentIndex > 0 ? dates[currentIndex - 1] : null);
         setNextDate(
@@ -87,52 +111,50 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     };
 
     fetchDates();
-  }, [quizDate]);
-
-  const fetchSummary = useCallback(async () => {
-    // We only fetch summary for the current date (if quizDate is not provided)
-    if (quizDate) return;
-    try {
-      const response = await fetch("/api/summary");
-      const data = await response.json();
-      setAverageCorrect(data.averageCorrect);
-      setTotalSubmissions(data.totalSubmissions);
-    } catch (error) {
-      console.error("Couldn't fetch summary", error);
-    }
-  }, [quizDate]);
+  }, [dateKey]);
 
   useEffect(() => {
-    const canonicalKey = toStorageKey(quizDate);
-    let answers = localStorage.getItem(`${canonicalKey}-answers`);
+    const legacyDateKey = quizDate
+      ? formatDate(dateKey)
+      : new Date().toLocaleDateString();
+    const answers =
+      localStorage.getItem(`${dateKey}-answers`) ??
+      localStorage.getItem(`${legacyDateKey}-answers`);
+    setUserAnswers(answers ? JSON.parse(answers) : []);
+    try {
+      const saved: unknown = JSON.parse(
+        localStorage.getItem(`${dateKey}-overturns`) ?? "[]"
+      );
+      setSelfCorrected(
+        answers && Array.isArray(saved) ? saved.map((value) => value === true) : []
+      );
+    } catch {
+      setSelfCorrected([]);
+    }
+    setIsSubmitted(answers !== null);
+    setWarningMessage(null);
+  }, [dateKey, quizDate]);
 
-    if (!answers) {
-      const date = quizDate ? parseYYYYMMDD(quizDate) : new Date();
-      for (const fmt of tryDateFormats(date)) {
-        const val = localStorage.getItem(`${fmt}-answers`);
-        if (val) {
-          answers = val;
-          localStorage.setItem(`${canonicalKey}-answers`, val);
-          const correct = localStorage.getItem(`${fmt}-correct`);
-          if (correct) localStorage.setItem(`${canonicalKey}-correct`, correct);
-          break;
-        }
+  useEffect(() => {
+    if (quizDate || !isSubmitted || isSubmitting) return;
+
+    const fetchSummary = async () => {
+      try {
+        const response = await fetch("/api/summary");
+        if (!response.ok) return;
+        const data = await response.json();
+        setAverageCorrect(data.averageCorrect);
+        setTotalSubmissions(data.totalSubmissions);
+      } catch (error) {
+        console.error("Couldn't fetch summary", error);
       }
-    }
+    };
 
-    if (answers) {
-      setUserAnswers(JSON.parse(answers));
-      setIsSubmitted(true);
-      fetchSummary();
-    }
-
-    const savedOverturns = localStorage.getItem(`${canonicalKey}-overturns`);
-    if (savedOverturns) {
-      setOverturns(JSON.parse(savedOverturns));
-    }
-  }, [quizDate, fetchSummary]);
+    fetchSummary();
+  }, [dateKey, isSubmitted, isSubmitting, quizDate]);
 
   const handleSubmit = async () => {
+    if (isSubmitted || submissionInProgress.current) return;
     if (
       userAnswers.length !== questions.length ||
       userAnswers.some(
@@ -143,15 +165,17 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       return;
     }
 
-    const dateKey = toStorageKey(quizDate);
-
-    localStorage.setItem(`${dateKey}-answers`, JSON.stringify(userAnswers));
-
     const correctArray = questions.map((_, index) => isCorrect(index));
+    localStorage.setItem(`${dateKey}-answers`, JSON.stringify(userAnswers));
     localStorage.setItem(`${dateKey}-correct`, JSON.stringify(correctArray));
-    setIsSubmitted(true);
 
-    // Submit answers to the server
+    const submissionDate = new Date().toISOString().slice(0, 10);
+    const isCurrentQuiz = dateKey === submissionDate.replace(/-/g, "");
+    setIsSubmitting(isCurrentQuiz);
+    setIsSubmitted(true);
+    if (!isCurrentQuiz) return;
+
+    submissionInProgress.current = true;
     try {
       const response = await fetch("/api/submit", {
         method: "POST",
@@ -160,8 +184,8 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         },
         body: JSON.stringify({
           answers: userAnswers,
-          numberOfCorrect: questions.filter((_, index) => isCorrect(index))
-            .length,
+          numberOfCorrect: correctArray.filter(Boolean).length,
+          quizDate: submissionDate,
         }),
       });
 
@@ -173,19 +197,10 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
       }
     } catch (error) {
       console.error("Error submitting answers", error);
+    } finally {
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
     }
-
-    // Fetch summary after submission
-    fetchSummary();
-  };
-
-  // The date is on YYYYMMDD format
-  const formatDate = (date: string) => {
-    const year = date.slice(0, 4);
-    const month = date.slice(4, 6);
-    const day = date.slice(6, 8);
-    // Format it to locale date format
-    return `${day}/${month}/${year}`;
   };
 
   const isAliasCorrect = (index: number) => {
@@ -209,30 +224,41 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     );
   };
 
+  const personalCorrect = (corrections: boolean[]) =>
+    questions.map((_, index) => isCorrect(index) || Boolean(corrections[index]));
+
+  const toggleSelfCorrection = (index: number) => {
+    const corrections = questions.map((_, position) =>
+      position === index ? !selfCorrected[position] : Boolean(selfCorrected[position])
+    );
+    localStorage.setItem(`${dateKey}-overturns`, JSON.stringify(corrections));
+    localStorage.setItem(`${dateKey}-correct`, JSON.stringify(personalCorrect(corrections)));
+    setSelfCorrected(corrections);
+  };
+
   const handleShare = () => {
+    // Determine the date to include in the URL
     const today = new Date().toISOString().split("T")[0];
     const dateFromURL = searchParams?.get("date");
-    const quizDateToUse = quizDate || dateFromURL || today;
 
-    const hasOverturns = overturns.some(Boolean);
+    const quizDateToUse = quizDate || dateFromURL || today; // Use quizDate prop, then URL param, else today
 
-    const resultString = questions
-      .map((_, index) => {
-        if (isCorrect(index)) return "🟩";
-        if (overturns[index]) return "🟨";
-        return "🟥";
-      })
-      .join("");
+    // Generate result string
+    const results = questions.map((_, index) => {
+      if (isCorrect(index)) return "🟩";
+      return selfCorrected[index] ? "🟨" : "🟥";
+    });
+    const correctionNote = results.includes("🟨") ? "\n🟨 = rettet selv" : "";
 
+    // Construct URL with date
     const shareableURL = `https://www.femkjappe.no${
       quizDateToUse !== today ? `?date=${quizDateToUse}` : ""
     }`;
 
-    const legend = hasOverturns ? "\n🟨 = rettet selv" : "";
-
+    // Copy result string and link to clipboard
     navigator.clipboard
       .writeText(
-        `${resultString}${legend}\nSpill fem kjappe på: ${shareableURL}${
+        `${results.join("")}${correctionNote}\nSpill fem kjappe på: ${shareableURL}${
           theme ? ` Dagens tema: ${theme}` : ""
         }`
       )
@@ -251,20 +277,6 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     }
   };
 
-  const handleOverturn = (index: number) => {
-    const newOverturns = [...overturns];
-    newOverturns[index] = !newOverturns[index];
-    setOverturns(newOverturns);
-
-    const dateKey = toStorageKey(quizDate);
-    localStorage.setItem(`${dateKey}-overturns`, JSON.stringify(newOverturns));
-
-    const correctArray = questions.map((_, i) =>
-      isCorrect(i) || newOverturns[i] ? true : false
-    );
-    localStorage.setItem(`${dateKey}-correct`, JSON.stringify(correctArray));
-  };
-
   return (
     <div className="max-w-md mx-auto mt-4 rounded-lg p-4 bg-slate-400 dark:bg-gray-600 text-gray-800 dark:text-gray-300">
       <ClipboardModal
@@ -277,7 +289,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         <Image src="/logo.svg" alt="Fem Kjappe logo" width={40} height={100} />
         {/* ITalic */}
         <h1 className="text-3xl font-bold text-center m2-4  text-primary italic">
-          kjappe{quizDate ? ` - ${formatDate(quizDate)}` : ""}
+          kjappe{quizDate ? ` - ${formatDate(dateKey)}` : ""}
         </h1>
       </div>
       {theme && (
@@ -311,6 +323,16 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         {questions.map((question, index) => (
           <div key={index} className="mb-4">
             <p className="font-semibold mb-2">{question.question}</p>
+            {question.image && (
+              <Image
+                src={question.image.src}
+                alt={question.image.alt}
+                width={question.image.width}
+                height={question.image.height}
+                sizes="(max-width: 240px) calc(100vw - 32px), 208px"
+                className="mx-auto mb-2 h-auto max-h-24 w-auto max-w-[min(100%,13rem)] object-contain"
+              />
+            )}
             {isSubmitted ? (
               <div>
                 <p className="font-medium">
@@ -321,7 +343,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
                 </p>
                 <p
                   className={
-                    isCorrect(index) || overturns[index]
+                    isCorrect(index) || selfCorrected[index]
                       ? "text-green-200"
                       : "text-red-200"
                   }
@@ -330,21 +352,18 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
                     ? isAliasCorrect(index)
                       ? `✅ Korrekt.\n${question.answer}`
                       : "✅ Korrekt!"
-                    : overturns[index]
-                    ? `✅ Rettet av deg. Rett svar: '${question.answer}'`
-                    : `❌ Feil. Rett svar: '${question.answer}'`}
+                    : selfCorrected[index]
+                      ? `✓ Rettet av deg. Fasit: '${question.answer}'`
+                      : `❌ Feil. Rett svar: '${question.answer}'`}
                 </p>
                 {!isCorrect(index) && (
                   <button
                     type="button"
-                    onClick={() => handleOverturn(index)}
-                    className={`mt-1 text-xs px-2 py-1 rounded-md transition-colors ${
-                      overturns[index]
-                        ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40"
-                        : "bg-gray-500/20 text-gray-300 border border-gray-500/30 hover:bg-yellow-500/20 hover:text-yellow-300 hover:border-yellow-500/40"
-                    }`}
+                    onClick={() => toggleSelfCorrection(index)}
+                    aria-pressed={Boolean(selfCorrected[index])}
+                    className="mt-1 min-h-8 rounded px-1 text-sm font-medium underline"
                   >
-                    {overturns[index] ? "↩ Angre rettet" : "🤚 Jeg hadde rett"}
+                    {selfCorrected[index] ? "Angre egen retting" : "Godkjenn selv"}
                   </button>
                 )}
               </div>
@@ -360,8 +379,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         ))}
         {!isSubmitted && questions.length > 0 && (
           <button
-            onClick={handleSubmit}
-            disabled={isSubmitted}
+            type="submit"
             className="w-full bg-primary text-gray-300 p-2 rounded-lg hover:bg-opacity-80 "
           >
             Sjekk svarene
@@ -369,7 +387,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         )}
       </form>
       {isSubmitted && <div className="mt-4">{/* Display results here */}</div>}
-      {isSubmitted && averageCorrect !== null && (
+      {!quizDate && isSubmitted && averageCorrect !== null && (
         <div>
           <p>
             Dagens gjennomsnittlige riktige svar:{" "}
@@ -379,8 +397,15 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         </div>
       )}
 
-      {isSubmitted && isFriday(new Date()) && (
-        <WeeklySummary apiUrl="/api/weeklySummary" />
+      {isSubmitted && !isSubmitting && isFriday(new Date()) && (
+        <WeeklySummary
+          apiUrl="/api/weeklySummary"
+          currentResult={
+            questions.length > 0
+              ? { dateKey, score: personalCorrect(selfCorrected).filter(Boolean).length }
+              : undefined
+          }
+        />
       )}
       {isSubmitted && (
         <button

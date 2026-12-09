@@ -1,0 +1,65 @@
+{
+  "theme": "Skjult i logoen",
+  "questions": [
+    {
+      "question": "Hvilket dyr er gjemt i fjellet på den klassiske Toblerone-esken? Det samme dyret pryder byvåpenet til Bern.",
+      "answer": "Bjørn",
+      "aliases": [
+        "En bjørn",
+        "Brunbjørn"
+      ],
+      "image": {
+        "src": "/quiz-images/20261210/01.png",
+        "alt": "Et gyllent fjell. I fjellsiden danner det åpne feltet et dyr på bakbeina med framlabbene løftet.",
+        "width": 886,
+        "height": 663
+      }
+    },
+    {
+      "question": "I Yamaha-logoen ligger tre like redskaper i kryss. Hva heter redskapet som gir en fast tone når du slår på det?",
+      "answer": "Stemmegaffel",
+      "aliases": [
+        "En stemmegaffel",
+        "Stemmegafler"
+      ],
+      "image": {
+        "src": "/quiz-images/20261210/02.png",
+        "alt": "Tre figurer med skaft og to parallelle tenner ligger i kryss inni en sirkel.",
+        "width": 900,
+        "height": 900
+      }
+    },
+    {
+      "question": "I FN-emblemet omkranser to olivengreiner et verdenskart. Hvilken pol ligger midt på kartet?",
+      "answer": "Nordpolen",
+      "aliases": [
+        "Nordpol",
+        "Den geografiske nordpolen",
+        "North Pole"
+      ]
+    },
+    {
+      "question": "Hvilket animasjonsstudio lar en sprettende skrivebordslampe ta plassen til I-en i logoen? Figuren er inspirert av en norsk Luxo-lampe.",
+      "answer": "Pixar",
+      "aliases": [
+        "Pixar Animation Studios",
+        "Pixar Studios",
+        "Disney Pixar",
+        "Disney-Pixar"
+      ]
+    },
+    {
+      "question": "Hvilken italiensk by har det samme røde korset i byvåpenet som Alfa Romeo har i logoen? Operahuset La Scala ligger også der.",
+      "answer": "Milano",
+      "aliases": [
+        "Milan"
+      ],
+      "image": {
+        "src": "/quiz-images/20261210/03.png",
+        "alt": "Et rundt bilmerke med et rødt kors og et grønt dyr med lang, slyngende kropp og åpent gap.",
+        "width": 640,
+        "height": 640
+      }
+    }
+  ]
+}

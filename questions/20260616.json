@@ -1,0 +1,46 @@
+{
+  "theme": "Undergrunnen",
+  "questions": [
+    {
+      "question": "I hvilken hovedstad ble verdens eldste undergrunnsbane åpnet i 1863?",
+      "answer": "London",
+      "aliases": [
+        "London Underground"
+      ]
+    },
+    {
+      "question": "Hva er kallenavnet på undergrunnsbanen i Paris?",
+      "answer": "Metro",
+      "aliases": [
+        "Métro",
+        "Le Métro",
+        "Paris Metro",
+        "Paris Métro"
+      ]
+    },
+    {
+      "question": "Hvilken London-stasjon har gitt navn til bjørnen fra «det mørkeste Peru»?",
+      "answer": "Paddington",
+      "aliases": [
+        "Paddington Station",
+        "Paddington stasjon"
+      ]
+    },
+    {
+      "question": "I hvilken by åpnet verdens nordligste metro i 1982?",
+      "answer": "Helsingfors",
+      "aliases": [
+        "Helsinki",
+        "Helsinki/Helsingfors"
+      ]
+    },
+    {
+      "question": "I hvilken by som ligger 667 m o h. kan du bevege deg i en av Europas største T-banesystemer?",
+      "answer": "Madrid",
+      "aliases": [
+        "Madrid, Spania",
+        "Madrid i Spania"
+      ]
+    }
+  ]
+}

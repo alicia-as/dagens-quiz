@@ -1,0 +1,30 @@
+{
+  "theme": "Knuter",
+  "questions": [
+    {
+      "question": "Hvilken slipsknute finnes i både hel og halv utgave og deler navn med det britiske kongehuset?",
+      "answer": "Windsor",
+      "aliases": ["Windsorknuten", "Windsor-knuten", "Windsorknute", "Windsor-knute"]
+    },
+    {
+      "question": "Ifølge sagnet skulle den som løste den gordiske knuten, bli herre over Asia. Hvilken makedonsk konge hogg den over med sverdet?",
+      "answer": "Aleksander den store",
+      "aliases": ["Alexander den store", "Aleksander", "Alexander", "Alexander the Great"]
+    },
+    {
+      "question": "En båt som holder én knop i én time, tilbakelegger 1 852 meter. Hva heter lengdeenheten som tilsvarer denne strekningen?",
+      "answer": "Nautisk mil",
+      "aliases": ["En nautisk mil", "Én nautisk mil", "1 nautisk mil", "Nautical mile"]
+    },
+    {
+      "question": "Hvilket amerikansk metalband opptrer i masker og har navn etter det engelske ordet for en renneløkke? Hjemstaten Iowa ga også navn til et av albumene deres.",
+      "answer": "Slipknot",
+      "aliases": ["Slip Knot"]
+    },
+    {
+      "question": "I hvilken japansk idrett kan publikum se en stormester få klippet av hårknuten når han legger opp?",
+      "answer": "Sumobryting",
+      "aliases": ["Sumo", "Sumobrytinga", "Sumobrytingen", "Sumobrytning", "Sumo wrestling"]
+    }
+  ]
+}
