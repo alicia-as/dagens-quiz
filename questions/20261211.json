@@ -1,0 +1,50 @@
+{
+  "theme": "Hva kom først?",
+  "questions": [
+    {
+      "question": "1. Hva kom først?",
+      "options": [
+        "Eiffeltårnet åpnet for publikum",
+        "Undergrunnen i London åpnet"
+      ],
+      "answer": "Undergrunnen i London åpnet",
+      "feedback": "De første passasjerene tok undergrunnen i London i 1863. Eiffeltårnet åpnet for publikum i 1889."
+    },
+    {
+      "question": "2. Hva kom først?",
+      "options": [
+        "De første moderne olympiske lekene åpnet i Athen",
+        "De første nobelprisene ble delt ut"
+      ],
+      "answer": "De første moderne olympiske lekene åpnet i Athen",
+      "feedback": "De første moderne lekene åpnet i Athen i 1896. De første nobelprisene ble delt ut i 1901."
+    },
+    {
+      "question": "3. Hva kom først?",
+      "options": [
+        "Sputnik 1 ble skutt opp",
+        "LEGO søkte patent på dagens kloss"
+      ],
+      "answer": "Sputnik 1 ble skutt opp",
+      "feedback": "Sputnik 1 ble skutt opp i oktober 1957. LEGO leverte patentsøknaden for klossen med rør på undersiden i januar 1958."
+    },
+    {
+      "question": "4. Hva kom først?",
+      "options": [
+        "Den første SMS-en ble sendt",
+        "Den første nettsiden ble laget ved CERN"
+      ],
+      "answer": "Den første nettsiden ble laget ved CERN",
+      "feedback": "Den første nettsiden ble laget ved CERN i 1990. Den første SMS-en ble sendt i 1992 og lød «Merry Christmas»."
+    },
+    {
+      "question": "5. Hva kom først?",
+      "options": [
+        "Apple viste fram den første iPhonen",
+        "Den første videoen ble lagt ut på YouTube"
+      ],
+      "answer": "Den første videoen ble lagt ut på YouTube",
+      "feedback": "«Me at the zoo» ble lagt ut på YouTube i 2005. Apple viste fram den første iPhonen i 2007."
+    }
+  ]
+}
