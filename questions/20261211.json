@@ -1,0 +1,30 @@
+{
+  "theme": "I kulda",
+  "questions": [
+    {
+      "question": "Hvilket norsk polarskip ble bygget med avrundet skrog for å løfte seg opp av skruisen i stedet for å bli knust, og ble brukt av både Nansen og Amundsen?",
+      "answer": "Fram",
+      "aliases": ["Polarskipet Fram", "Skuta Fram"]
+    },
+    {
+      "question": "I hvilken kommune i Finnmark ble den norske kulderekorden på minus 51,4 grader målt første nyttårsdag i 1886?",
+      "answer": "Karasjok",
+      "aliases": ["Kárášjohka", "Karasjok kommune"]
+    },
+    {
+      "question": "Hvilken temperaturskala har nullpunktet sitt ved det absolutte nullpunkt, altså minus 273,15 grader celsius? Den brukes også til å oppgi fargetemperaturen på lyspærer.",
+      "answer": "Kelvin",
+      "aliases": ["Kelvinskalaen", "Kelvin-skalaen"]
+    },
+    {
+      "question": "Hvilken norsk fugl skifter fra spraglete brun sommerdrakt til nesten helt hvit fjærdrakt om vinteren, og har fjær helt ut på tærne?",
+      "answer": "Rype",
+      "aliases": ["Rypa", "Ryper", "Lirype", "Fjellrype"]
+    },
+    {
+      "question": "I hvilken Stanley Kubrick-film fra 1980 blir familien Torrance innesnødd på det avsidesliggende Overlook Hotel i Colorado?",
+      "answer": "Ondskapens hotell",
+      "aliases": ["The Shining", "Shining"]
+    }
+  ]
+}
