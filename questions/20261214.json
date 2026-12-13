@@ -1,0 +1,30 @@
+{
+  "theme": "Midt i julestria",
+  "questions": [
+    {
+      "question": "Hvilket ord kan du sette etter «tynn» og foran «vegg», så du får noe fra kjøttdisken og et klatreapparat i gymsalen?",
+      "answer": "Ribbe (tynnribbe og ribbevegg)",
+      "aliases": ["Ribbe", "Tynnribbe", "Ribbevegg"]
+    },
+    {
+      "question": "Hvilket ord kan du sette etter «jule» og foran «slutning», så du får noe som kan vise hele familien i like pysjer og noe som kan legge hele huset i mørke?",
+      "answer": "Kort (julekort og kortslutning)",
+      "aliases": ["Kort", "Julekort", "Kortslutning"]
+    },
+    {
+      "question": "Hvilket ord kan du sette etter «jule» og foran «tre», så du får noe du kan bli budt opp til dans på og noe du slipper før du løper mot første base?",
+      "answer": "Ball (juleball og balltre)",
+      "aliases": ["Ball", "Juleball", "Balltre"]
+    },
+    {
+      "question": "Hvilket ord kan du sette etter «sur» og foran «rot», så du får noe som gjerne får følge av karve og noe som ofte moses sammen med gulrot?",
+      "answer": "Kål (surkål og kålrot)",
+      "aliases": ["Kål", "Kal", "Kaal", "Surkål", "Kålrot"]
+    },
+    {
+      "question": "Hvilket ord kan du sette etter «mandel» og foran «kort», så du får noe som gjerne har tryne og krøll på halen og noe som kan gå ut på dato selv om det er penger igjen på det?",
+      "answer": "Gave (mandelgave og gavekort)",
+      "aliases": ["Gave", "Mandelgave", "Gavekort"]
+    }
+  ]
+}
