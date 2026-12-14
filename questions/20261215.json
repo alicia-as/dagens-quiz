@@ -1,0 +1,30 @@
+{
+  "theme": "Norske middagsklassikere",
+  "questions": [
+    {
+      "question": "Hvilken rett ble kåret til Norges nasjonalrett i både 1972 og 2014? Navnet er nærmest en fullstendig ingrediensliste.",
+      "answer": "Fårikål",
+      "aliases": ["Får i kål"]
+    },
+    {
+      "question": "På Sørlandet heter det kompe, og i Bergen heter det raspeball. Hva heter det i Rogaland? Bytter du ut første bokstav med en S, får du noe du gjør når du bruker unødvendig lang tid.",
+      "answer": "Komle",
+      "aliases": ["Komler", "Komla"]
+    },
+    {
+      "question": "Hva heter den trønderske festretten med små kjøttboller og kjøttbiter i klar kraft? Bytt ut første bokstav, så har du noe du kan kjøpe på basar.",
+      "answer": "Sodd",
+      "aliases": ["Trøndersodd", "Trøndersk sodd", "Innherredssodd"]
+    },
+    {
+      "question": "Hva heter middagsretten der rester av kokt fisk og poteter blandes i hvit saus og gjerne toppes med sprøstekt bacon?",
+      "answer": "Plukkfisk",
+      "aliases": ["Plukk fisk"]
+    },
+    {
+      "question": "Hvilken fisk serveres gjerne røkt med gulrotstuing og kokte poteter? Fjern første bokstav, så sitter du igjen med en av Norges viktigste eksportvarer.",
+      "answer": "Kolje",
+      "aliases": ["Røkt kolje", "Hyse", "Røkt hyse"]
+    }
+  ]
+}
