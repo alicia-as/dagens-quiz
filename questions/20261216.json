@@ -1,0 +1,30 @@
+{
+  "theme": "På banen uten ball",
+  "questions": [
+    {
+      "question": "Hva heter det ti centimeter brede apparatet der turnere gjør hopp, vendinger og saltoer? Ordet kan også bety sperra som senkes ved en planovergang, eller et skudd som går utenfor mål.",
+      "answer": "Bom",
+      "aliases": ["Bommen", "Balansebom", "Balansebommen", "Turnbom"]
+    },
+    {
+      "question": "Hva heter den ovale banen med doserte svinger som brukes til banesykling?",
+      "answer": "Velodrom",
+      "aliases": ["Velodromen", "Velodrome"]
+    },
+    {
+      "question": "Fektere konkurrerer med florett, sabel eller kårde. Med hvilket av de tre våpnene kan et treff i tåa gi poeng?",
+      "answer": "Kårde",
+      "aliases": ["Kården", "Épée", "Epee"]
+    },
+    {
+      "question": "Stavhopperen Armand «Mondo» Duplantis er født i Louisiana. Hvilket land tok han OL-gull for i Paris i 2024?",
+      "answer": "Sverige",
+      "aliases": ["Sweden"]
+    },
+    {
+      "question": "I hvilken dansegren fikk b-boys og b-girls konkurrere om OL-medaljer for første gang i Paris i 2024?",
+      "answer": "Breaking",
+      "aliases": ["Breakdance", "Break dance", "Breakdancing", "Breakdans"]
+    }
+  ]
+}
