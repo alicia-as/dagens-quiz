@@ -1,0 +1,28 @@
+{
+  "theme": "På grensen",
+  "questions": [
+    {
+      "question": "Hva heter sundet mellom Halden og Strömstad der du kan velge mellom to bruer på vei til harryhandel?",
+      "answer": "Svinesund"
+    },
+    {
+      "question": "På vei fra København til Malmö kommer du opp av en undersjøisk tunnel på den kunstige øya Peberholm. Hvilket sund er du i ferd med å krysse?",
+      "answer": "Øresund",
+      "aliases": ["Øresundet", "Öresund", "Öresundet", "Oresund", "Oeresund"]
+    },
+    {
+      "question": "Hvilken europeisk hovedstad ligger ved Donau og har bygrense mot både Østerrike og Ungarn?",
+      "answer": "Bratislava"
+    },
+    {
+      "question": "Hva heter den 4478 meter høye, pyramideformede fjelltoppen ved Zermatt som italienerne på den andre siden av grensen kaller Monte Cervino?",
+      "answer": "Matterhorn",
+      "aliases": ["Matterhornet", "Cervin", "Le Cervin", "Mont Cervin"]
+    },
+    {
+      "question": "Hvilken innsjø på grensen mellom Peru og Bolivia ligger over 3800 meter over havet og har flytende øyer bygget av siv?",
+      "answer": "Titicacasjøen",
+      "aliases": ["Titicaca", "Titicaca-sjøen", "Titikaka", "Titikakasjøen", "Lake Titicaca", "Lago Titicaca"]
+    }
+  ]
+}
