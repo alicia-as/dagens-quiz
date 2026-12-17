@@ -1,0 +1,29 @@
+{
+  "theme": "Hjem til jul",
+  "questions": [
+    {
+      "question": "Norges høyest beliggende jernbanestasjon har et hotell med høyden over havet i navnet. Hva heter stasjonen som ligger 1222 meter over havet?",
+      "answer": "Finse",
+      "aliases": ["Finse stasjon", "Finse 1222"]
+    },
+    {
+      "question": "Hvilken geografisk linje krysser du på Saltfjellet når du tar Nordlandsbanen fra Trondheim til Bodø?",
+      "answer": "Polarsirkelen",
+      "aliases": ["Den nordlige polarsirkel", "Den nordlige polarsirkelen", "Polarsirkel"]
+    },
+    {
+      "question": "Hvilken by er endestasjon for både Sørlandsbanen og lokaltogene som kjører nordover på Jærbanen?",
+      "answer": "Stavanger"
+    },
+    {
+      "question": "Tar du toget California Zephyr fra Chicago mot San Francisco, kommer du til Denver før du begynner på ferden gjennom en mektig fjellkjede. Hvilken?",
+      "answer": "Rocky Mountains",
+      "aliases": ["The Rocky Mountains", "Rockies", "The Rockies", "Klippefjellene", "Klippefjella"]
+    },
+    {
+      "question": "I hvilken animasjonsfilm fra 2004 spiller Tom Hanks blant annet konduktøren på et tog som henter barn på julaften og tar dem med til Nordpolen?",
+      "answer": "Polarekspressen",
+      "aliases": ["The Polar Express", "Polar Express", "Polarexpressen"]
+    }
+  ]
+}
