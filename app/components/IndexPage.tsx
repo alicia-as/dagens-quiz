@@ -24,6 +24,8 @@ interface Question {
   question: string;
   answer: string; // Ideally, this shouldn't be on the client side
   aliases?: string[]; // Optional, but useful for handling typos, etc.
+  options?: [string, string];
+  feedback?: string;
   image?: {
     src: string;
     alt: string;
@@ -146,9 +148,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     if (isSubmitted || submissionInProgress.current) return;
     if (
       userAnswers.length !== questions.length ||
-      userAnswers.some(
-        (answer) => !answer || answer.trim() === "" || answer === null
-      )
+      questions.some((_, index) => !userAnswers[index]?.trim())
     ) {
       setWarningMessage("Vennligst fyll ut alle svarene før du sender inn.");
       return;
@@ -204,6 +204,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
     const userAnswer = userAnswers[index]?.toLowerCase().trim();
     if (!userAnswer) return false;
     const correctAnswer = questions[index]?.answer.toLowerCase();
+    if (questions[index].options) return userAnswer === correctAnswer;
     const isAlias = isAliasCorrect(index);
 
     return (
@@ -297,7 +298,7 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
         )}
         {questions.map((question, index) => (
           <div key={index} className="mb-4">
-            <p className="font-semibold mb-2">{question.question}</p>
+            <p id={`question-${index}`} className="font-semibold mb-2">{question.question}</p>
             {question.image && (
               <Image
                 src={question.image.src}
@@ -327,6 +328,18 @@ const IndexPage: React.FC<IndexPageProps> = ({ quizDate }) => {
                       : "✅ Korrekt!"
                     : `❌ Feil. Rett svar: '${question.answer}'`}
                 </p>
+                {question.feedback && <p>{question.feedback}</p>}
+              </div>
+            ) : question.options ? (
+              <div role="radiogroup" aria-labelledby={`question-${index}`} className="grid gap-2">
+                {question.options.map((option) => (
+                  <label key={option} className="flex items-center gap-2 p-2 bg-white text-gray-800 border-2 border-gray-300 rounded cursor-pointer">
+                    <input type="radio" name={`answer-${index}`} value={option}
+                      checked={userAnswers[index] === option}
+                      onChange={() => handleAnswerChange(index, option)} />
+                    {option}
+                  </label>
+                ))}
               </div>
             ) : (
               <input
