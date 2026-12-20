@@ -1,0 +1,29 @@
+{
+  "theme": "Når sola snur",
+  "announcement": "I kveld kl. 21.50 er det vintersolverv – årets korteste dag og lengste natt. Det markerer vi med fem spørsmål om lys, mørke og sola som endelig snur.",
+  "questions": [
+    {
+      "question": "Langs hvilken linje på kloden er dagen og natta omtrent like lange året rundt, også ved vintersolverv?",
+      "answer": "Ekvator",
+      "aliases": ["Equator", "Ekvatorlinjen", "Ekvatorlinja"]
+    },
+    {
+      "question": "Hvilket kontinent har midnattssol over store deler av området akkurat når vi har vintersolverv?",
+      "answer": "Antarktis",
+      "aliases": ["Antarktika", "Antarctica"]
+    },
+    {
+      "question": "Hvilken Beatles-låt fra albumet «Abbey Road» skrev George Harrison i hagen til Eric Clapton en vårmorgen i 1969, etter en lang vinter og mens han skulket et møte hos Apple Corps?",
+      "answer": "Here Comes the Sun"
+    },
+    {
+      "question": "Hvilket hormon skilles ut fra konglekjertelen i mørke og gjør oss søvnige om kvelden?",
+      "answer": "Melatonin"
+    },
+    {
+      "question": "Hvilken romersk gud for dører og overganger blir avbildet med to ansikter – ett bakover og ett framover – og har gitt navn til årets første måned?",
+      "answer": "Janus",
+      "aliases": ["Ianus"]
+    }
+  ]
+}
