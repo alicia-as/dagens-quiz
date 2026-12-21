@@ -1,0 +1,30 @@
+{
+  "theme": "Samme bokstaver",
+  "questions": [
+    {
+      "question": "Hvilket krydder laget av tørket bark hører hjemme i både gløgg og julekaker? Stokker du om på bokstavene, får du et tekstil som ikke sjelden blir til spøkelseskostyme.",
+      "answer": "Kanel",
+      "aliases": ["Laken"]
+    },
+    {
+      "question": "Hvilken liten gnager med buskete hale klatrer gjerne i grantrær? Stokker du om på bokstavene, får du både et kongelig hodeplagg og en myntenhet.",
+      "answer": "Ekorn",
+      "aliases": ["Krone"]
+    },
+    {
+      "question": "Hvilket land ved Middelhavet – det største i Afrika – blir til en flåte med gamle krigsskip drevet av årer når du stokker om på bokstavene?",
+      "answer": "Algerie",
+      "aliases": ["Galeier", "Algeria"]
+    },
+    {
+      "question": "Hvilken grønn urt hører hjemme på både kokte poteter og i hvite fiskesauser? Stokker du om på bokstavene, får du det et lag på gressmatta eller en teateroppsetning består av.",
+      "answer": "Persille",
+      "aliases": ["Spillere"]
+    },
+    {
+      "question": "Et engelsk anagram: Hvilken verdenskjent avis skjuler seg bak «Monkeys write»?",
+      "answer": "New York Times",
+      "aliases": ["The New York Times"]
+    }
+  ]
+}
