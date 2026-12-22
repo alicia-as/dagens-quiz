@@ -1,0 +1,30 @@
+{
+  "theme": "Kvelden før kvelden",
+  "questions": [
+    {
+      "question": "Hva heter den 90 år gamle vertinnen som feirer bursdag med butleren James i sketsjen NRK sender hver lille julaften?",
+      "answer": "Miss Sophie",
+      "aliases": ["Sophie", "Frøken Sophie", "Miss Sofie", "Sofie"]
+    },
+    {
+      "question": "I Sverige samles millioner foran TV-en på lille julaften – kalt «uppesittarkväll» – for å krysse av tall på kuponger under en direktesending på TV4. Hva heter programmet, som har slått sammen navnene på to kjente tallspill?",
+      "answer": "Bingolotto",
+      "aliases": ["Bingo Lotto", "Bingo-lotto"]
+    },
+    {
+      "question": "«Nå har vi vaska golvet og vi har børi ved, og vi har sett opp fuggelband og vi har pynta tre.» Hvem skrev teksten til «Julekveldsvisa»?",
+      "answer": "Alf Prøysen",
+      "aliases": ["Prøysen"]
+    },
+    {
+      "question": "Hvilken kjent plass i London får hvert år et stort norsk juletre i gave fra Oslo som takk for støtten under andre verdenskrig?",
+      "answer": "Trafalgar Square",
+      "aliases": ["Trafalgar", "Trafalgarplassen"]
+    },
+    {
+      "question": "På lille julaften i 1969 ringte Phillips Petroleum til norske myndigheter og meldte at et oljefunn i Nordsjøen var drivverdig – starten på det norske oljeeventyret. Hva heter feltet?",
+      "answer": "Ekofisk",
+      "aliases": ["Ekofiskfeltet", "Ekofisk-feltet"]
+    }
+  ]
+}
