@@ -1,0 +1,30 @@
+{
+  "theme": "Hei hå",
+  "questions": [
+    {
+      "question": "I NRKs «Donald Duck og vennene hans» på julaften møter vi en fredelig spansk okse som heller vil sitte under korkeika si og lukte på blomstene enn å kjempe på tyrefekterarenaen i Madrid. Hva heter han?",
+      "answer": "Ferdinand",
+      "aliases": ["Oksen Ferdinand", "Ferdinand the Bull"]
+    },
+    {
+      "question": "De tre vise menn kom med tre gaver til Jesusbarnet i Betlehem: gull, røkelse og en aromatisk harpiks som i antikken ble brukt i både parfyme og balsamering. Hva heter den tredje gaven?",
+      "answer": "Myrra",
+      "aliases": ["Myrrh"]
+    },
+    {
+      "question": "Hvilken fugl – der hannen har knallrødt bryst og svart hette – er fast gjest på norske julekort og i juleneket? Navnet kommer opprinnelig fra et gammelt ord for en geistlig i rød kappe, og brukes også som et mildt skjellsord.",
+      "answer": "Dompap",
+      "aliases": ["Dompapen", "Dompapp", "Dompappen", "Domherre"]
+    },
+    {
+      "question": "Hvilken norsk skuespiller hadde fortellerstemmen – og ga stemme til samtlige roller – i NRKs klassiske versjon av «Tre nøtter til Askepott»?",
+      "answer": "Knut Risan",
+      "aliases": ["Risan"]
+    },
+    {
+      "question": "Hvilken amerikansk sanger spilte i 1942 inn Irving Berlins «White Christmas», som ifølge Guinness rekordbok fortsatt er tidenes mestselgende fysiske singel? Fornavnet deler han med Microsofts søkemotor.",
+      "answer": "Bing Crosby",
+      "aliases": ["Crosby"]
+    }
+  ]
+}
