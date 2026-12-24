@@ -1,0 +1,30 @@
+{
+  "theme": "Julenøtter – bort med første bokstav",
+  "questions": [
+    {
+      "question": "Hvilket dyr får du gjerne i marsipan hvis du finner mandelen i grøten? Ta bort første bokstav, så har du kornslaget i den samme grøten.",
+      "answer": "Gris",
+      "aliases": ["Ris", "En gris", "Marsipangris"]
+    },
+    {
+      "question": "Hva har en sykkel to av og en trillebår som regel bare ett av? Fjern første bokstav, så får du en aktuell høytid uten at uttalen endrer seg.",
+      "answer": "Hjul",
+      "aliases": ["Jul", "Et hjul"]
+    },
+    {
+      "question": "Hva har du om du vinner i Lotto på første forsøk? Ta bort første bokstav, så får du en fisk som gjerne serveres røkt med eggerøre til julefrokosten.",
+      "answer": "Flaks",
+      "aliases": ["Laks"]
+    },
+    {
+      "question": "Hva kan vi kalle en uoppdragen gutt? Uten forbokstaven blir han en som kom med godt nytt til gjeterne på marken.",
+      "answer": "Bengel",
+      "aliases": ["Engel", "En bengel", "En engel"]
+    },
+    {
+      "question": "Hvilken plante lages tequila av? Fjern første bokstav, så får du noe som gjerne ligger under juletreet.",
+      "answer": "Agave",
+      "aliases": ["Gave", "Blå agave", "Agaveplanten", "En gave", "Gåve"]
+    }
+  ]
+}
