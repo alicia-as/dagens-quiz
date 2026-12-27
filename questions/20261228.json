@@ -1,0 +1,31 @@
+{
+  "theme": "Rom i romjula",
+  "announcement": "God romjul! I dag skjuler «rom» seg i alle svarene.",
+  "questions": [
+    {
+      "question": "Hvilket ord betyr egentlig «per tusen»? For norske bilførere går grensen ved 0,2.",
+      "answer": "Promille",
+      "aliases": ["Promillen", "Pro mille", "Per mille"]
+    },
+    {
+      "question": "Dronning Mauds pudding er også kjent som dronning Mauds … ja, hva da? Vi er ute etter en luftig dessert med krem, egg og gelatin.",
+      "answer": "Fromasj",
+      "aliases": ["Fromage", "Dronning Maud-fromasj", "Dronning Mauds fromasj", "Maudfromasj", "Maud-fromasj"]
+    },
+    {
+      "question": "Hvilket messinginstrument har et navn som på fransk også betyr «binders»?",
+      "answer": "Trombone",
+      "aliases": ["Trombonen", "Dragtrombone", "Trekkbasun"]
+    },
+    {
+      "question": "Stockholm har gitt navn til ett som forbindes med gisler, og Paris til ett som rammer skuffede turister. Jerusalem har også sitt eget. Hva slags fenomen er det snakk om?",
+      "answer": "Syndrom",
+      "aliases": ["Syndromer", "Et syndrom", "Syndromet", "Psykisk syndrom"]
+    },
+    {
+      "question": "Hvilken galakse er Melkeveiens nærmeste store nabo? Den deler navn med prinsessen som Perseus reddet fra et sjøuhyre.",
+      "answer": "Andromeda",
+      "aliases": ["Andromedagalaksen", "Andromeda-galaksen", "Andromedatåken", "Andromedatåka"]
+    }
+  ]
+}
