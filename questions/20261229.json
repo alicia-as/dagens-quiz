@@ -1,0 +1,29 @@
+{
+  "theme": "Rester",
+  "questions": [
+    {
+      "question": "Hvilken rett får du når du skjærer opp middagsrestene, steker kjøtt, poteter og løk sammen, og gjerne topper det hele med speilegg?",
+      "answer": "Pytt i panne",
+      "aliases": ["Pytt-i-panne", "Pytt i panna", "Pyttipanne", "Pyttipanna", "Biksemad"]
+    },
+    {
+      "question": "Hvilken knokkel er en rest fra den gang forfedrene våre hadde en ekstra kroppsdel? Du kjenner den godt hvis du lander på rumpa på holka.",
+      "answer": "Halebeinet",
+      "aliases": ["Halebein", "Halebenet", "Haleben", "Coccyx", "Os coccygis"]
+    },
+    {
+      "question": "Hva kaller vi haugene og ryggene av stein, grus og leire som en isbre skyver med seg og etterlater når den trekker seg tilbake? Raet gjennom Østfold og Vestfold er et kjent eksempel.",
+      "answer": "Morene",
+      "aliases": ["Morener", "Morenen", "Endemorene", "Endemorener", "Morenerygg", "Morenerygger"]
+    },
+    {
+      "question": "Hvilket brunsvart britisk smørepålegg lages av gjær som blir til overs etter ølbrygging? Ifølge reklamen elsker du det eller hater det.",
+      "answer": "Marmite"
+    },
+    {
+      "question": "I hvilken Pixar-film fra 2008 er en liten robot alene igjen på jorda for å rydde opp i søppelet menneskene har etterlatt seg?",
+      "answer": "WALL-E",
+      "aliases": ["Wall E", "Walle", "WALL·E"]
+    }
+  ]
+}
