@@ -1,0 +1,30 @@
+{
+  "theme": "Året som gikk",
+  "questions": [
+    {
+      "question": "Hvilket land vant fotball-VM i juli og fikk total solformørkelse i august?",
+      "answer": "Spania",
+      "aliases": ["Spain", "España"]
+    },
+    {
+      "question": "Hvor mange gull tok Johannes Høsflot Klæbo i vinter-OL i Milano-Cortina?",
+      "answer": "Seks",
+      "aliases": ["6  ", "6 gull  ", "Seks gull", "Seks gullmedaljer", "Seks stykker"]
+    },
+    {
+      "question": "Hvilket lag ble i desember seriemester i Eliteserien for menn, for femte gang på sju sesonger?",
+      "answer": "Bodø/Glimt",
+      "aliases": ["Glimt", "FK Bodø/Glimt", "Bodø"]
+    },
+    {
+      "question": "Hvem vant Melodi Grand Prix med «Ya Ya Ya»?",
+      "answer": "Jonas Lovv",
+      "aliases": ["Lovv"]
+    },
+    {
+      "question": "Hvilken spillserie fikk i november et nytt kapittel som solgte for 3,79 milliarder dollar det første døgnet?",
+      "answer": "Grand Theft Auto",
+      "aliases": ["GTA", "GTA VI", "GTA 6", "Grand Theft Auto VI", "Grand Theft Auto 6"]
+    }
+  ]
+}
