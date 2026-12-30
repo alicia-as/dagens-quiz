@@ -1,0 +1,30 @@
+{
+  "theme": "Med et smell",
+  "questions": [
+    {
+      "question": "Astronomen Fred Hoyle trodde ikke på teorien, men ga den likevel navn i et BBC-program i 1949. Hva kalte han den?",
+      "answer": "Big Bang",
+      "aliases": ["The Big Bang", "Big Bang-teorien", "Big Bang Theory", "The Big Bang Theory", "Det store smellet"]
+    },
+    {
+      "question": "Hva brøt Chuck Yeager som førstemann i oktober 1947, med et kraftig smell som resultat?",
+      "answer": "Lydmuren",
+      "aliases": ["Lydmur", "Lydbarrieren", "Lydens hastighet", "Lydhastigheten", "Sound barrier", "The sound barrier"]
+    },
+    {
+      "question": "Hvilket lite, smellende fyrverkeri har lenge vært forbudt i Norge? Fjern landet i starten av ordet, så står du igjen med et golfslag.",
+      "answer": "Kinaputt",
+      "aliases": ["Kinaputter", "En kinaputt", "Kina-putt", "Kinaputten", "Putt"]
+    },
+    {
+      "question": "Hvilken snacks smeller ved rundt 180 grader og deler navn med en instrumental synthhit fra 1972?",
+      "answer": "Popcorn",
+      "aliases": ["Popkorn", "Pop corn", "Popcorn (Hot Butter)"]
+    },
+    {
+      "question": "Fra hvilket firma bestiller tegnefilmfiguren Wile E. Coyote utstyret som stadig smeller i ansiktet på ham?",
+      "answer": "ACME",
+      "aliases": ["Acme Corporation", "Acme Corp", "Acme Company", "Acme Inc"]
+    }
+  ]
+}
