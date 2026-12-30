@@ -1,0 +1,30 @@
+{
+  "theme": "27",
+  "questions": [
+    {
+      "question": "Hvilken britisk sanger døde 27 år gammel i 2011, fem år etter at hun ga ut albumet «Back to Black»?",
+      "answer": "Amy Winehouse",
+      "aliases": ["Winehouse"]
+    },
+    {
+      "question": "Hvilken komponist står bak 27 nummererte pianokonserter, selv om han bare ble 35 år gammel?",
+      "answer": "Mozart",
+      "aliases": ["Wolfgang Amadeus Mozart", "Amadeus Mozart", "Wolfgang Mozart", "W.A. Mozart"]
+    },
+    {
+      "question": "Hvilken solrik halvøy ble USAs 27. delstat i 1845?",
+      "answer": "Florida",
+      "aliases": ["Delstaten Florida"]
+    },
+    {
+      "question": "Hvilken kroppsdel har 27 bein, selv om du som regel ikke går på den?",
+      "answer": "Hånden",
+      "aliases": ["Hånd", "Hånda", "En hånd", "Hendene", "Hender"]
+    },
+    {
+      "question": "Hvilken senere president satt fengslet i 27 år, blant annet på Robben Island?",
+      "answer": "Nelson Mandela",
+      "aliases": ["Mandela", "Nelson Rolihlahla Mandela", "Madiba"]
+    }
+  ]
+}
